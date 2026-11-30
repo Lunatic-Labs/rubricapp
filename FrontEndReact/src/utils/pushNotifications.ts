@@ -100,15 +100,21 @@ export async function getExistingPushSubscription(): Promise<PushSubscription | 
 // that previous account's notifications to this browser and none addressed
 // to the new one. If the endpoint isn't recorded as this user's, it's
 // detached here so it stops looking like this account's subscription.
+//
+// A failed lookup (network error, non-2xx, malformed body) is not evidence
+// either way -- it's answered neither "yes" nor "no" -- so fetchAndCheckSuccess
+// throws in that case rather than falling through to unsubscribe(). Only an
+// explicit `subscribed: false` from a successful lookup counts as "not
+// yours." Callers (PushNotificationToggle.tsx) already surface a rejected
+// promise here as an honest "could not check" error instead of guessing.
 export async function getOwnPushSubscription(): Promise<PushSubscription | null> {
   const subscription = await getExistingPushSubscription();
   if (!subscription) return null;
 
-  const response = await authedFetch(`/push_subscription?endpoint=${encodeURIComponent(subscription.endpoint)}`);
-  const result = await response.json();
-  const owned = Boolean(result?.success && result?.content?.push_subscription?.[0]?.subscribed);
+  const result = await fetchAndCheckSuccess(`/push_subscription?endpoint=${encodeURIComponent(subscription.endpoint)}`);
+  const subscribedToThisAccount = Boolean(result?.content?.push_subscription?.[0]?.subscribed);
 
-  if (!owned) {
+  if (!subscribedToThisAccount) {
     await subscription.unsubscribe();
     return null;
   }
