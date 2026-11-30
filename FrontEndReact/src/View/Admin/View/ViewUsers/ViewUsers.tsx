@@ -263,6 +263,7 @@ class ViewUsers extends Component<ViewUsersProps, ViewUsersState> {
                 />
               }
               label={this.state.showUtc ? "UTC" : "Local time"}
+              slotProps={{ typography: { sx: { minWidth: "5rem", textAlign: "center" } } }}
             />
           </Box>
         }
