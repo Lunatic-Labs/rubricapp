@@ -33,24 +33,30 @@ class Logout extends Component<LogoutProps> {
         // kept going to the account that originally subscribed. Needs the
         // still-valid auth cookies, so this must finish (or time out) BEFORE
         // /logout runs below, which invalidates the session those cookies
-        // depend on. Bounded to PUSH_CLEANUP_TIMEOUT_MS rather than awaited
-        // indefinitely -- a worker that never becomes ready (or a slow
-        // network) shouldn't be able to block logout from happening at all.
-        const cleanup = unsubscribeFromPushNotifications().catch(() => {});
+        // depend on. The *entire* sequence below -- the server-side delete
+        // attempt AND the forced local unsubscribe -- is bounded by one
+        // shared timeout, not just the first half of it: chaining a second,
+        // unbounded step (getExistingPushSubscription() awaits
+        // navigator.serviceWorker.ready, which can hang forever) after only
+        // the first part was time-bounded would let logout stall
+        // indefinitely again if no worker ever becomes ready.
+        const cleanup = (async () => {
+            await unsubscribeFromPushNotifications().catch(() => {});
+            // unsubscribeFromPushNotifications() only unsubscribes locally
+            // after a confirmed server-side delete, so a failed attempt
+            // above can leave the browser still subscribed. Logout needs
+            // that guaranteed regardless of how the server call went --
+            // otherwise the next person on a shared device keeps receiving
+            // the previous account's notifications -- so force it here too
+            // (a no-op if it already succeeded above).
+            const subscription = await getExistingPushSubscription();
+            await subscription?.unsubscribe();
+        })().catch(() => {});
         const cleanupTimeout = new Promise<void>((resolve) => {
             setTimeout(resolve, PUSH_CLEANUP_TIMEOUT_MS);
         });
 
         Promise.race([cleanup, cleanupTimeout])
-            // unsubscribeFromPushNotifications() only unsubscribes locally after
-            // a confirmed server-side delete, so a failed or timed-out cleanup
-            // above can leave the browser still subscribed. Logout needs that
-            // guaranteed regardless of how the server call went -- otherwise the
-            // next person on a shared device keeps receiving the previous
-            // account's notifications -- so force it here independently of the
-            // cleanup above (a no-op if it already succeeded).
-            .then(() => getExistingPushSubscription())
-            .then((subscription) => subscription?.unsubscribe().catch(() => {}))
             .finally(() => {
                 fetch(
                     apiUrl + `/logout?user_id=${userId}`,
