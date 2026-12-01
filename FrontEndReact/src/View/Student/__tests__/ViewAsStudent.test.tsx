@@ -1,8 +1,5 @@
-// <reference types="@testing-library/jest-dom" />
-
-import '@testing-library/jest-dom';
 import { render, waitFor, screen, fireEvent, cleanup } from "@testing-library/react";
-import { beforeEach, afterEach, afterAll, test, describe, jest } from "@jest/globals";
+import { beforeEach, afterEach, afterAll, test, describe, expect, jest } from "@jest/globals";
 import Cookies from 'universal-cookie';
 import {
     clickElementWithTestId,
@@ -372,8 +369,8 @@ describe("View as Student Feature Tests", () => {
 
         const mockInstance = {
             get: jest.fn((key: string) => cookieStore[key]),
-            set: jest.fn((key: string, val: any) => { cookieStore[key] = val; }),
-            remove: jest.fn((key: string) => { delete cookieStore[key]; }),
+            set: jest.fn((key: string, val: any, _options?: object) => { cookieStore[key] = val; }),
+            remove: jest.fn((key: string, _options?: object) => { delete cookieStore[key]; }),
         };
         MockedCookies.mockImplementation(() => mockInstance as any);
         return mockInstance;
