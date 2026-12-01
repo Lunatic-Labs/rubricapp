@@ -29,6 +29,11 @@ function makeComponent() {
   return { setState: jest.fn() } as any;
 }
 
+// The stubbed responses are partial Response objects, so type the mock loosely.
+function fetchMock() {
+  return global.fetch as jest.Mock<(...args: any[]) => Promise<any>>;
+}
+
 beforeEach(() => {
   cookieStore["access_token"] = "test-access-token";
   cookieStore["refresh_token"] = "test-refresh-token";
@@ -37,7 +42,7 @@ beforeEach(() => {
 });
 
 test("genericResourceFetch Test 1: resolves with state on a successful response", async () => {
-  (global.fetch as jest.Mock).mockResolvedValue({
+  fetchMock().mockResolvedValue({
     headers: new Headers(),
     status: 200,
     json: async () => ({ success: true, content: {} }),
@@ -51,7 +56,7 @@ test("genericResourceFetch Test 1: resolves with state on a successful response"
 });
 
 test("genericResourceFetch Test 2: resolves (does not reject) with a parsed message on a server error", async () => {
-  (global.fetch as jest.Mock).mockResolvedValue({
+  fetchMock().mockResolvedValue({
     headers: new Headers(),
     status: 400,
     json: async () => ({ success: false, message: "ValueError: email already in use" }),
@@ -64,7 +69,7 @@ test("genericResourceFetch Test 2: resolves (does not reject) with a parsed mess
 });
 
 test("genericResourceFetch Test 3: resolves (does not reject) with an errorMessage on a network failure", async () => {
-  (global.fetch as jest.Mock).mockRejectedValue(new TypeError("Failed to fetch"));
+  fetchMock().mockRejectedValue(new TypeError("Failed to fetch"));
 
   const component = makeComponent();
 
@@ -115,7 +120,7 @@ test("genericResourceFetch Test 5: resolves (does not reject) with a status-base
 });
 
 test("genericResourceFetch Test 6: only fetch failures are flagged with fetchFailed", async () => {
-  (global.fetch as jest.Mock).mockResolvedValue({
+  fetchMock().mockResolvedValue({
     headers: new Headers(),
     status: 400,
     json: async () => ({ success: false, message: "ValueError: email already in use" }),
@@ -132,7 +137,7 @@ test("genericResourceFetch Test 6: only fetch failures are flagged with fetchFai
 });
 
 test("genericResourceFetch Test 7: a server error's request id is attached to the next error report", async () => {
-  (global.fetch as jest.Mock)
+  fetchMock()
     .mockResolvedValueOnce({
       status: 400,
       headers: new Headers({ "X-Request-ID": "req-from-backend-123" }),
@@ -143,7 +148,7 @@ test("genericResourceFetch Test 7: a server error's request id is attached to th
   await genericResourcePUT("/some_endpoint", makeComponent(), JSON.stringify({}));
   logger.error("Saving failed");
 
-  const reportCall = (global.fetch as jest.Mock).mock.calls.find(
+  const reportCall = fetchMock().mock.calls.find(
     ([url]) => String(url).endsWith("/client-error")
   );
   expect(reportCall).toBeDefined();

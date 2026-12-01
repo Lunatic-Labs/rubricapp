@@ -297,8 +297,7 @@ const FOOTER_HEIGHT = 52;
 const ROW_HEIGHT_ESTIMATE = 44;
 const EMPTY_STATE_HEIGHT = 120;
 
-const defaultOptions = {
-  showToolbar: true,
+const defaultOptions: Partial<DataGridProps> = {
   disableRowSelectionOnClick: true,
   pageSizeOptions: [10, 25, 50],
   initialState: {
@@ -438,7 +437,8 @@ const CustomDataTable = ({ data, columns, getRowId, height = "70vh", toolbarVisi
   const rowsShown = Math.min(data.length, pageSize);
   const rowsHeight =
     data.length === 0 ? EMPTY_STATE_HEIGHT : measuredRowsHeight ?? rowsShown * ROW_HEIGHT_ESTIMATE;
-  const estimatedToolbarHeight = gridOptions.showToolbar !== false ? TOOLBAR_HEIGHT : 0;
+  // In @mui/x-data-grid v7 the toolbar renders whenever slots.toolbar is set.
+  const estimatedToolbarHeight = gridOptions.slots?.toolbar ? TOOLBAR_HEIGHT : 0;
   const estimatedContentHeight =
     rowsHeight + estimatedToolbarHeight + COLUMN_HEADER_HEIGHT + FOOTER_HEIGHT;
 
@@ -452,7 +452,8 @@ const CustomDataTable = ({ data, columns, getRowId, height = "70vh", toolbarVisi
     setPage(0);
   }, [searchText, data]);
 
-  const showSearch = gridOptions.showToolbar !== false;
+  // Mirror the desktop grid, whose search lives in the toolbar slot.
+  const showSearch = Boolean(gridOptions.slots?.toolbar);
   const filteredData = React.useMemo(() => {
     // Split into space-separated terms and require each term to match
     // *some* column — not necessarily the same one — so a full-name search
