@@ -91,6 +91,12 @@ export function getManualInstallPlatform(): ManualInstallPlatform {
     const ua = navigator.userAgent;
     const isIOSDevice = /iphone|ipad|ipod/i.test(ua);
     const isMac = /macintosh/i.test(ua);
+    // iPadOS Safari's default "desktop-class browsing" mode reports a plain
+    // Mac user agent, with no "iPad" in it anywhere -- isIOSDevice alone
+    // misses these entirely. maxTouchPoints is how you tell a real Mac
+    // (no multi-touch screen, reports 0 or 1) apart from an iPad disguised
+    // as one (still has a real touchscreen, reports a high value).
+    const isDesktopModeIPad = isMac && navigator.maxTouchPoints > 1;
     const isAndroid = /android/i.test(ua);
     // iOS's own Chrome/Firefox builds (CriOS/FxiOS/EdgiOS) are Safari's
     // engine underneath, with none of this -- excluded from every bucket
@@ -100,7 +106,7 @@ export function getManualInstallPlatform(): ManualInstallPlatform {
     const isFirefox = /firefox/i.test(ua) && !isIOSBrowserBuild;
     const isSafari = /safari/i.test(ua) && !isChromium && !isIOSBrowserBuild;
 
-    if (isIOSDevice && isSafari) {
+    if ((isIOSDevice || isDesktopModeIPad) && isSafari) {
         return 'ios-safari';
     }
     if (isMac && isSafari) {
