@@ -14,7 +14,16 @@ import { refreshAccessTokens } from '../refreshLock';
 // so a refresh already in flight from elsewhere is reused rather than firing
 // a second one. isRetry guards against looping if the retried request fails
 // the same way again.
-async function authedFetch(path: string, options: RequestInit = {}, isRetry = false): Promise<Response> {
+//
+// allowRefresh lets a caller opt out of that refresh-and-retry entirely.
+// refreshAccessTokens() isn't tied to this call's AbortSignal, and it writes
+// new tokens into cookies -- fine for a normal request, but wrong for a
+// best-effort cleanup call (deletePushSubscriptionOnServer) that might be
+// abandoned mid-flight: a refresh it triggered would keep running
+// unsupervised and could overwrite a subsequent login's cookies with the
+// outgoing account's tokens, or mint a token pair logout never told the
+// server to revoke.
+async function authedFetch(path: string, options: RequestInit = {}, isRetry = false, allowRefresh = true): Promise<Response> {
   const cookies = new Cookies();
   const accessToken: string = cookies.get('access_token');
   const user = cookies.get('user');
@@ -34,7 +43,7 @@ async function authedFetch(path: string, options: RequestInit = {}, isRetry = fa
     },
   });
 
-  if (response.status === 401 && !isRetry) {
+  if (response.status === 401 && !isRetry && allowRefresh) {
     let expired = false;
     try {
       const body = await response.clone().json();
@@ -45,7 +54,7 @@ async function authedFetch(path: string, options: RequestInit = {}, isRetry = fa
     if (expired) {
       const refreshResult = await refreshAccessTokens();
       if (refreshResult !== undefined) {
-        return authedFetch(path, options, true);
+        return authedFetch(path, options, true, allowRefresh);
       }
     }
   }
@@ -53,8 +62,8 @@ async function authedFetch(path: string, options: RequestInit = {}, isRetry = fa
   return response;
 }
 
-async function fetchAndCheckSuccess(path: string, options?: RequestInit): Promise<any> {
-  const response = await authedFetch(path, options);
+async function fetchAndCheckSuccess(path: string, options?: RequestInit, allowRefresh = true): Promise<any> {
+  const response = await authedFetch(path, options, false, allowRefresh);
   const result = await response.json();
   if (!result.success) {
     throw new Error(result.message ?? 'Request failed.');
@@ -202,10 +211,18 @@ export async function unsubscribeFromPushNotifications(): Promise<void> {
 // than leave it running unsupervised against cookies that may have since
 // changed (a new login on the same device). `signal` lets the caller abort
 // it once it gives up waiting.
+//
+// allowRefresh is disabled: a refresh triggered here isn't covered by
+// `signal` (it's a separate request authedFetch fires on its own) and
+// writes new tokens into cookies, so a refresh still running after logout
+// gives up could overwrite a subsequent login's cookies with the outgoing
+// account's tokens, or mint a pair logout never told the server to revoke.
+// This call is best-effort cleanup -- if the token happens to be expired
+// right now, letting it just fail is the safe outcome.
 export async function deletePushSubscriptionOnServer(endpoint: string, signal: AbortSignal): Promise<void> {
   await fetchAndCheckSuccess('/push_subscription', {
     method: 'DELETE',
     body: JSON.stringify({ endpoint }),
     signal,
-  });
+  }, false);
 }
