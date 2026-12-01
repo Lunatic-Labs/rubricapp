@@ -77,10 +77,19 @@ export function canPromptInstall(): boolean {
 // third-party browser's required-by-Apple WebKit build) -- they all share
 // the same system Share-sheet "Add to Home Screen" mechanism, regardless
 // of which app's toolbar the user actually tapped Share from.
+// 'windows-firefox' is deliberately NOT version-gated. Firefox 143 added a
+// taskbar-install feature on Windows, but parsing a version number out of
+// a user agent string is fragile, and Mozilla's rollout here (version,
+// channel, possible further restrictions) isn't something this code can
+// verify with confidence. Detecting the platform honestly and hedging the
+// instructions themselves ("look for this option; if it's not there, you
+// don't have it yet") avoids asserting support or non-support we can't
+// actually confirm either way.
 export type ManualInstallPlatform =
     | 'ios'
     | 'macos-safari'
     | 'android-firefox'
+    | 'windows-firefox'
     | 'chromium'
     | 'unsupported';
 
@@ -102,6 +111,7 @@ export function getManualInstallPlatform(): ManualInstallPlatform {
     // as one (still has a real touchscreen, reports a high value).
     const isDesktopModeIPad = isMac && navigator.maxTouchPoints > 1;
     const isAndroid = /android/i.test(ua);
+    const isWindows = /windows/i.test(ua);
     // iOS's own Chrome/Firefox/Edge builds (CriOS/FxiOS/EdgiOS) are
     // required by Apple to run on Safari's WebKit engine underneath, with
     // none of their usual desktop/Android install mechanisms available --
@@ -122,6 +132,9 @@ export function getManualInstallPlatform(): ManualInstallPlatform {
     }
     if (isAndroid && isFirefox) {
         return 'android-firefox';
+    }
+    if (isWindows && isFirefox) {
+        return 'windows-firefox';
     }
     if (isChromium) {
         return 'chromium';

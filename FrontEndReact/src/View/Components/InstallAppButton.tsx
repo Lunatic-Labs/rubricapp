@@ -81,6 +81,23 @@ function renderManualInstructions(platform: ManualInstallPlatform): ReactNode {
                     </Typography>
                 </Box>
             );
+        case 'windows-firefox':
+            return (
+                <Box>
+                    <Typography sx={{ mb: 1 }}>
+                        Recent versions of Firefox (143 and newer) can install SkillBuilder
+                        to your taskbar:
+                    </Typography>
+                    <Typography component="ol" sx={{ pl: 3 }}>
+                        <li>Open Firefox&apos;s menu (&#9776;).</li>
+                        <li>Look for &quot;Install this site as an app.&quot;</li>
+                    </Typography>
+                    <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>
+                        If you don&apos;t see that option, your version of Firefox doesn&apos;t
+                        support it yet.
+                    </Typography>
+                </Box>
+            );
         case 'chromium':
             return (
                 <Typography>
