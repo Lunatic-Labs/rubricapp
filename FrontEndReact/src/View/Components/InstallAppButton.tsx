@@ -6,15 +6,17 @@
  * page without that page needing to know anything about install prompts
  * itself.
  *
- * Two different behaviors depending on what the browser actually supports:
- *   - Chromium browsers (Chrome, Edge, ...) fire beforeinstallprompt, so a
- *     click triggers the browser's own real, one-tap install prompt.
- *   - Safari and Firefox have no such API at all -- a click instead opens
- *     a dialog with manual instructions, since there's no way to trigger
- *     their install flow (or, for Firefox, no install flow to trigger).
+ * When a real native prompt is already in hand (Chromium, after
+ * beforeinstallprompt has fired), a click triggers it directly. Otherwise
+ * -- no native prompt fired yet, it was already consumed by an earlier
+ * attempt, or the browser never fires one at all -- a click opens a
+ * dialog with manual instructions instead, specific to whichever real
+ * path that browser/platform actually has (see installPrompt.ts's
+ * getManualInstallPlatform()); only a browser with no install path
+ * whatsoever gets a plain "not supported" message.
  */
 
-import { useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore, ReactNode } from 'react';
 import { Button, Dialog, DialogContent, Typography, Box } from '@mui/material';
 import GetAppIcon from '@mui/icons-material/GetApp';
 import IosShareIcon from '@mui/icons-material/IosShare';
@@ -26,7 +28,78 @@ import {
     getInstalledSnapshot,
     promptInstall,
     getManualInstallPlatform,
+    ManualInstallPlatform,
 } from '../../utils/installPrompt';
+
+function renderManualInstructions(platform: ManualInstallPlatform): ReactNode {
+    switch (platform) {
+        case 'ios-safari':
+            return (
+                <Box>
+                    <Typography sx={{ mb: 1 }}>
+                        To add SkillBuilder to your Home Screen:
+                    </Typography>
+                    <Typography component="ol" sx={{ pl: 3 }}>
+                        <li>
+                            Tap the Share button{' '}
+                            <IosShareIcon fontSize="small" sx={{ verticalAlign: 'middle' }} />{' '}
+                            in Safari&apos;s toolbar.
+                        </li>
+                        <li>
+                            Scroll down and tap &quot;Add to Home Screen&quot;{' '}
+                            <AddBoxIcon fontSize="small" sx={{ verticalAlign: 'middle' }} />.
+                        </li>
+                        <li>Tap &quot;Add&quot; in the top right.</li>
+                    </Typography>
+                </Box>
+            );
+        case 'macos-safari':
+            return (
+                <Box>
+                    <Typography sx={{ mb: 1 }}>
+                        To add SkillBuilder to your Dock:
+                    </Typography>
+                    <Typography component="ol" sx={{ pl: 3 }}>
+                        <li>Open the <strong>File</strong> menu in Safari&apos;s menu bar, at the top of your screen.</li>
+                        <li>Choose &quot;Add to Dock&hellip;&quot;</li>
+                        <li>Click &quot;Add&quot; in the dialog that appears.</li>
+                    </Typography>
+                </Box>
+            );
+        case 'android-firefox':
+            return (
+                <Box>
+                    <Typography sx={{ mb: 1 }}>
+                        To install SkillBuilder:
+                    </Typography>
+                    <Typography component="ol" sx={{ pl: 3 }}>
+                        <li>Tap the menu button (&#8942;) in Firefox&apos;s toolbar.</li>
+                        <li>Tap &quot;Install&quot;.</li>
+                    </Typography>
+                    <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>
+                        This option isn&apos;t available on every version of Firefox.
+                    </Typography>
+                </Box>
+            );
+        case 'chromium':
+            return (
+                <Typography>
+                    This browser supports installing SkillBuilder as an app. Look for an
+                    install icon in your address bar, or open the browser&apos;s menu and
+                    look for &quot;Install app&quot; (sometimes labeled &quot;Add to Home
+                    screen&quot;).
+                </Typography>
+            );
+        case 'unsupported':
+        default:
+            return (
+                <Typography>
+                    This browser doesn&apos;t support installing SkillBuilder as an app.
+                    Try opening this page in Chrome, Edge, or Safari instead.
+                </Typography>
+            );
+    }
+}
 
 function InstallAppButton() {
     const canPrompt = useSyncExternalStore(subscribe, getCanPromptSnapshot);
@@ -42,9 +115,8 @@ function InstallAppButton() {
             await promptInstall();
             return;
         }
-        // No real prompt available (Safari/Firefox, or a Chromium browser
-        // that hasn't fired beforeinstallprompt yet) -- fall back to
-        // manual, platform-specific instructions instead.
+        // No real prompt currently in hand -- fall back to manual,
+        // platform-specific instructions instead.
         setManualDialogOpen(true);
     };
 
@@ -74,30 +146,7 @@ function InstallAppButton() {
                     Install SkillBuilder
                 </DialogTitleWithClose>
                 <DialogContent>
-                    {platform === 'ios-safari' ? (
-                        <Box>
-                            <Typography sx={{ mb: 1 }}>
-                                To add SkillBuilder to your Home Screen:
-                            </Typography>
-                            <Typography component="ol" sx={{ pl: 3 }}>
-                                <li>
-                                    Tap the Share button{' '}
-                                    <IosShareIcon fontSize="small" sx={{ verticalAlign: 'middle' }} />{' '}
-                                    in Safari&apos;s toolbar.
-                                </li>
-                                <li>
-                                    Scroll down and tap &quot;Add to Home Screen&quot;{' '}
-                                    <AddBoxIcon fontSize="small" sx={{ verticalAlign: 'middle' }} />.
-                                </li>
-                                <li>Tap &quot;Add&quot; in the top right.</li>
-                            </Typography>
-                        </Box>
-                    ) : (
-                        <Typography>
-                            This browser doesn&apos;t support installing SkillBuilder as an app.
-                            Try opening this page in Chrome, Edge, or Safari instead.
-                        </Typography>
-                    )}
+                    {renderManualInstructions(platform)}
                 </DialogContent>
             </Dialog>
         </>

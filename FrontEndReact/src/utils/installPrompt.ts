@@ -66,20 +66,53 @@ export function canPromptInstall(): boolean {
     return deferredPrompt !== null;
 }
 
-export type ManualInstallPlatform = 'ios-safari' | 'unsupported';
+// 'chromium' covers Chrome/Edge/other Chromium browsers when they don't
+// currently have a captured beforeinstallprompt in hand -- either it
+// hasn't fired yet, or it was already consumed by an earlier prompt/
+// dismissal. That's not the same as "this browser can't install at all":
+// these browsers have their own manual fallback (an install icon in the
+// desktop address bar, or "Install app" in the mobile menu), so they get
+// real guidance too, not a "this isn't supported" message.
+export type ManualInstallPlatform =
+    | 'ios-safari'
+    | 'macos-safari'
+    | 'android-firefox'
+    | 'chromium'
+    | 'unsupported';
 
 /**
- * For browsers with no beforeinstallprompt support at all -- which
- * platform-specific manual instructions to show. iOS Safari has a real
- * "Add to Home Screen" path worth walking someone through; Firefox (and
- * anything else that falls through to here) genuinely has no install path
- * at all, so there's nothing to instruct beyond saying so.
+ * Which platform-specific manual instructions to show when there's no
+ * captured native prompt to use directly. Most browsers checked here do
+ * have a real manual path -- 'unsupported' is reserved for the ones that
+ * genuinely don't (desktop Firefox chief among them, which dropped PWA
+ * install support entirely).
  */
 export function getManualInstallPlatform(): ManualInstallPlatform {
     const ua = navigator.userAgent;
-    const isIOS = /iphone|ipad|ipod/i.test(ua);
-    const isSafari = /safari/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
-    return isIOS && isSafari ? 'ios-safari' : 'unsupported';
+    const isIOSDevice = /iphone|ipad|ipod/i.test(ua);
+    const isMac = /macintosh/i.test(ua);
+    const isAndroid = /android/i.test(ua);
+    // iOS's own Chrome/Firefox builds (CriOS/FxiOS/EdgiOS) are Safari's
+    // engine underneath, with none of this -- excluded from every bucket
+    // below except whatever Safari check they also happen to match.
+    const isIOSBrowserBuild = /crios|fxios|edgios/i.test(ua);
+    const isChromium = /chrome|chromium/i.test(ua) && !isIOSBrowserBuild;
+    const isFirefox = /firefox/i.test(ua) && !isIOSBrowserBuild;
+    const isSafari = /safari/i.test(ua) && !isChromium && !isIOSBrowserBuild;
+
+    if (isIOSDevice && isSafari) {
+        return 'ios-safari';
+    }
+    if (isMac && isSafari) {
+        return 'macos-safari';
+    }
+    if (isAndroid && isFirefox) {
+        return 'android-firefox';
+    }
+    if (isChromium) {
+        return 'chromium';
+    }
+    return 'unsupported';
 }
 
 /**
