@@ -33,7 +33,7 @@ import {
 
 function renderManualInstructions(platform: ManualInstallPlatform): ReactNode {
     switch (platform) {
-        case 'ios-safari':
+        case 'ios':
             return (
                 <Box>
                     <Typography sx={{ mb: 1 }}>
@@ -43,7 +43,7 @@ function renderManualInstructions(platform: ManualInstallPlatform): ReactNode {
                         <li>
                             Tap the Share button{' '}
                             <IosShareIcon fontSize="small" sx={{ verticalAlign: 'middle' }} />{' '}
-                            in Safari&apos;s toolbar.
+                            in your browser&apos;s toolbar.
                         </li>
                         <li>
                             Scroll down and tap &quot;Add to Home Screen&quot;{' '}

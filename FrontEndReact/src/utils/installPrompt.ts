@@ -73,8 +73,12 @@ export function canPromptInstall(): boolean {
 // these browsers have their own manual fallback (an install icon in the
 // desktop address bar, or "Install app" in the mobile menu), so they get
 // real guidance too, not a "this isn't supported" message.
+// 'ios' covers any browser running on an iPhone/iPad (Safari, or a
+// third-party browser's required-by-Apple WebKit build) -- they all share
+// the same system Share-sheet "Add to Home Screen" mechanism, regardless
+// of which app's toolbar the user actually tapped Share from.
 export type ManualInstallPlatform =
-    | 'ios-safari'
+    | 'ios'
     | 'macos-safari'
     | 'android-firefox'
     | 'chromium'
@@ -98,16 +102,20 @@ export function getManualInstallPlatform(): ManualInstallPlatform {
     // as one (still has a real touchscreen, reports a high value).
     const isDesktopModeIPad = isMac && navigator.maxTouchPoints > 1;
     const isAndroid = /android/i.test(ua);
-    // iOS's own Chrome/Firefox builds (CriOS/FxiOS/EdgiOS) are Safari's
-    // engine underneath, with none of this -- excluded from every bucket
-    // below except whatever Safari check they also happen to match.
+    // iOS's own Chrome/Firefox/Edge builds (CriOS/FxiOS/EdgiOS) are
+    // required by Apple to run on Safari's WebKit engine underneath, with
+    // none of their usual desktop/Android install mechanisms available --
+    // excluded from the Chromium/Firefox checks below for that reason, but
+    // NOT from "this is an iOS device" overall: every one of them still
+    // has the same system Share-sheet "Add to Home Screen" option Safari
+    // does, so they all get the same iOS instructions, not 'unsupported'.
     const isIOSBrowserBuild = /crios|fxios|edgios/i.test(ua);
     const isChromium = /chrome|chromium/i.test(ua) && !isIOSBrowserBuild;
     const isFirefox = /firefox/i.test(ua) && !isIOSBrowserBuild;
     const isSafari = /safari/i.test(ua) && !isChromium && !isIOSBrowserBuild;
 
-    if ((isIOSDevice || isDesktopModeIPad) && isSafari) {
-        return 'ios-safari';
+    if (isIOSDevice || isDesktopModeIPad) {
+        return 'ios';
     }
     if (isMac && isSafari) {
         return 'macos-safari';
