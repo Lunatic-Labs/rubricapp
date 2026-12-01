@@ -1,0 +1,117 @@
+/**
+ * Tracks the browser's native "install this app" prompt
+ * (`beforeinstallprompt`), exposed as external state components can
+ * subscribe to via React's `useSyncExternalStore`.
+ *
+ * Only Chromium-based browsers (Chrome, Edge, Android WebView, ...) fire
+ * this event at all -- Safari (iOS and macOS) and Firefox have no
+ * equivalent API, so canPromptInstall() simply never becomes true there.
+ * Callers are expected to fall back to manual instructions in that case
+ * (see getManualInstallPlatform()).
+ *
+ * The listeners below are attached once, at module load time, rather than
+ * inside a component's useEffect -- some browsers fire beforeinstallprompt
+ * before any component has mounted, and a listener only added once a
+ * component renders could miss that already-fired event entirely. This
+ * file is imported from src/index.tsx specifically so that happens as
+ * early as possible, before React even renders.
+ */
+
+export interface BeforeInstallPromptEvent extends Event {
+    readonly platforms: string[];
+    readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+    prompt(): Promise<void>;
+}
+
+let deferredPrompt: BeforeInstallPromptEvent | null = null;
+let installedThisSession = false;
+const listeners = new Set<() => void>();
+
+function notify(): void {
+    listeners.forEach((listener) => listener());
+}
+
+window.addEventListener('beforeinstallprompt', (event) => {
+    // Stops the browser's own default install banner/UI so our own button
+    // is the only prompt the user sees -- otherwise some browsers would
+    // show both.
+    event.preventDefault();
+    deferredPrompt = event as BeforeInstallPromptEvent;
+    notify();
+});
+
+window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    installedThisSession = true;
+    notify();
+});
+
+/**
+ * True once the page is running as an installed app -- either this
+ * session's `appinstalled` event already fired, or (covers the case where
+ * it was installed in an earlier session, so appinstalled never fires
+ * again) the page is currently being displayed in standalone mode.
+ * `navigator.standalone` is iOS Safari's own non-standard equivalent of
+ * the `display-mode` media query.
+ */
+export function isRunningInstalled(): boolean {
+    if (installedThisSession) {
+        return true;
+    }
+    const nav = navigator as Navigator & { standalone?: boolean };
+    return window.matchMedia('(display-mode: standalone)').matches || nav.standalone === true;
+}
+
+export function canPromptInstall(): boolean {
+    return deferredPrompt !== null;
+}
+
+export type ManualInstallPlatform = 'ios-safari' | 'unsupported';
+
+/**
+ * For browsers with no beforeinstallprompt support at all -- which
+ * platform-specific manual instructions to show. iOS Safari has a real
+ * "Add to Home Screen" path worth walking someone through; Firefox (and
+ * anything else that falls through to here) genuinely has no install path
+ * at all, so there's nothing to instruct beyond saying so.
+ */
+export function getManualInstallPlatform(): ManualInstallPlatform {
+    const ua = navigator.userAgent;
+    const isIOS = /iphone|ipad|ipod/i.test(ua);
+    const isSafari = /safari/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
+    return isIOS && isSafari ? 'ios-safari' : 'unsupported';
+}
+
+/**
+ * Triggers the browser's real install prompt. Only meaningful when
+ * canPromptInstall() is true -- returns 'unavailable' otherwise, which
+ * callers shouldn't normally hit if they're gating the button on
+ * canPromptInstall() first.
+ */
+export async function promptInstall(): Promise<'accepted' | 'dismissed' | 'unavailable'> {
+    if (!deferredPrompt) {
+        return 'unavailable';
+    }
+    const promptEvent = deferredPrompt;
+    // The captured event can only be used once -- clear it immediately so
+    // a second click can't try to re-prompt a now-consumed event.
+    deferredPrompt = null;
+    notify();
+
+    await promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    return choice.outcome;
+}
+
+export function subscribe(listener: () => void): () => void {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
+
+export function getCanPromptSnapshot(): boolean {
+    return canPromptInstall();
+}
+
+export function getInstalledSnapshot(): boolean {
+    return isRunningInstalled();
+}
