@@ -279,6 +279,15 @@ def send_admin_notification():
             logger.exception(f"Failed to push admin notification: {e}")
 
         if not email_ok and not push_ok:
+            # Nothing was actually delivered to anyone, so there's no push
+            # that could have already reached a device and needed this
+            # record to exist (the race the early persist above guards
+            # against only applies once at least one channel succeeds).
+            # Remove it rather than leaving a phantom "sent" entry in
+            # history -- otherwise a retry after this failure creates a
+            # second record for what the sender sees as one message.
+            db.session.delete(notification_record)
+            db.session.commit()
             return create_bad_response(
                 "Could not notify admins via email or push; please try again.",
                 "admins_not_notified",
