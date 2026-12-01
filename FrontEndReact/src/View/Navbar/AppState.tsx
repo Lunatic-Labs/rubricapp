@@ -899,11 +899,13 @@ class AppState extends Component<AppStateProps, AppStateState> {
 
                 {this.state.activeTab==="SuperAdminUsers" &&
                     <Box className="page-spacing">
-                        <div className="d-flex justify-content-between align-items-center">
-                            <Typography data-testid="super-admin-title" sx={{fontWeight:'700'}} variant="h5"> 
-                                Users
-                            </Typography>
-                            <Box>
+                        <Typography data-testid="super-admin-title" sx={{fontWeight:'700'}} variant="h5">
+                            Users
+                        </Typography>
+                        <AdminViewUsers
+                            ref={this.adminViewUsersRef}
+                            navbar={this}
+                            actionsSlot={
                                 <div style={{display:"flex", gap:"20px"}}>
                                     <Button
                                         className="primary-color"
@@ -918,7 +920,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                     >
                                         Add User
                                     </Button>
-                                    <Button 
+                                    <Button
                                         className="primary-color"
                                         variant='contained'
                                         onClick={() => {
@@ -929,7 +931,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                     >
                                         Manage Admins
                                     </Button>
-                                    <Button 
+                                    <Button
                                         className="primary-color"
                                         variant='contained'
                                         onClick={() => {
@@ -943,11 +945,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                         View Notifications
                                     </Button>
                                 </div>
-                            </Box>
-                        </div>
-                        <AdminViewUsers
-                            ref={this.adminViewUsersRef}
-                            navbar={this}
+                            }
                         />
                         <ManageAdminsAccessDialog
                             open={this.state.manageAdminAccessOpen}
