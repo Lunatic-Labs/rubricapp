@@ -3,7 +3,7 @@ import Cookies from 'universal-cookie';
 import { apiUrl } from '../../App';
 import { MenuItem, ListItemIcon} from '@mui/material';
 import LogoutIcon from '@mui/icons-material/Logout';
-import { unsubscribeFromPushNotifications, getExistingPushSubscription } from '../../utils/pushNotifications';
+import { getExistingPushSubscription, deletePushSubscriptionOnServer } from '../../utils/pushNotifications';
 
 interface LogoutProps {
     logout: () => void;
@@ -30,31 +30,42 @@ class Logout extends Component<LogoutProps> {
         // A browser's push subscription is shared across whoever logs into it,
         // not tied to one account -- without this, the next person to log in
         // on this device would see the toggle as already "on" while pushes
-        // kept going to the account that originally subscribed. Needs the
-        // still-valid auth cookies, so this must finish (or time out) BEFORE
-        // /logout runs below, which invalidates the session those cookies
-        // depend on. The *entire* sequence below -- the server-side delete
-        // attempt AND the forced local unsubscribe -- is bounded by one
-        // shared timeout, not just the first half of it: chaining a second,
-        // unbounded step (getExistingPushSubscription() awaits
-        // navigator.serviceWorker.ready, which can hang forever) after only
-        // the first part was time-bounded would let logout stall
-        // indefinitely again if no worker ever becomes ready.
-        const cleanup = (async () => {
-            await unsubscribeFromPushNotifications().catch(() => {});
-            // unsubscribeFromPushNotifications() only unsubscribes locally
-            // after a confirmed server-side delete, so a failed attempt
-            // above can leave the browser still subscribed. Logout needs
-            // that guaranteed regardless of how the server call went --
-            // otherwise the next person on a shared device keeps receiving
-            // the previous account's notifications -- so force it here too
-            // (a no-op if it already succeeded above).
-            const subscription = await getExistingPushSubscription();
-            await subscription?.unsubscribe();
-        })().catch(() => {});
+        // kept going to the account that originally subscribed.
+        //
+        // The subscription is captured ONCE, right here, rather than looked
+        // up again later -- a delayed/fresh lookup could return a *different*
+        // subscription if a new account has already logged in (and
+        // subscribed) on this device by the time a lagging cleanup gets
+        // around to running, wrongly unsubscribing the new account instead
+        // of the outgoing one. The captured object's own unsubscribe() is
+        // called unconditionally, independently of the server-side delete
+        // attempt below, so neither one's outcome gates the other.
+        //
+        // The server-side delete needs the still-valid auth cookies, so it
+        // has to at least start before /logout (below) invalidates them --
+        // but it's bounded by abortController, which both lets the outer
+        // race give up waiting AND actually cancels the request itself if
+        // it's still running, rather than leaving it to keep going (and
+        // potentially retry) against cookies that may have since changed
+        // (e.g. a new login on this same device).
+        const abortController = new AbortController();
         const cleanupTimeout = new Promise<void>((resolve) => {
-            setTimeout(resolve, PUSH_CLEANUP_TIMEOUT_MS);
+            setTimeout(() => {
+                abortController.abort();
+                resolve();
+            }, PUSH_CLEANUP_TIMEOUT_MS);
         });
+
+        const cleanup = (async () => {
+            const subscription = await getExistingPushSubscription();
+            if (!subscription) return;
+
+            const endpoint = subscription.endpoint;
+            await Promise.all([
+                subscription.unsubscribe().catch(() => {}),
+                deletePushSubscriptionOnServer(endpoint, abortController.signal).catch(() => {}),
+            ]);
+        })().catch(() => {});
 
         Promise.race([cleanup, cleanupTimeout])
             .finally(() => {

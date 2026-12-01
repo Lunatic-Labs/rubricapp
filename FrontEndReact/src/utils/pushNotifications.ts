@@ -193,3 +193,19 @@ export async function unsubscribeFromPushNotifications(): Promise<void> {
 
   await subscription.unsubscribe();
 }
+
+// Logout-specific counterpart to the DELETE call inside
+// unsubscribeFromPushNotifications() above. That function's server-first
+// ordering is correct for an explicit, single toggle action, but logout
+// needs the server attempt and the local unsubscribe decoupled (see
+// Logout.tsx) and needs a way to actually stop a stalled request rather
+// than leave it running unsupervised against cookies that may have since
+// changed (a new login on the same device). `signal` lets the caller abort
+// it once it gives up waiting.
+export async function deletePushSubscriptionOnServer(endpoint: string, signal: AbortSignal): Promise<void> {
+  await fetchAndCheckSuccess('/push_subscription', {
+    method: 'DELETE',
+    body: JSON.stringify({ endpoint }),
+    signal,
+  });
+}
