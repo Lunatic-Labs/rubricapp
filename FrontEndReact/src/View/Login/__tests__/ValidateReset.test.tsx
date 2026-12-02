@@ -1,6 +1,5 @@
-import { test } from "@jest/globals";
+import { test } from "vitest";
 import { render, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import Login from "../Login";
 
 import {

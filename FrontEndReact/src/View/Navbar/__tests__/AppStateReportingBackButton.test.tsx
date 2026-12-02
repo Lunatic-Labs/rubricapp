@@ -1,6 +1,5 @@
-import { test, expect, jest, beforeEach, afterEach } from "@jest/globals";
+import { test, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import Cookies from "universal-cookie";
 import { clickElementWithTestId } from "../../../testUtilities";
 import AppState from "../AppState";
@@ -10,41 +9,41 @@ import AppState from "../AppState";
 // the backend calls and the real screens are stubbed out. Each starting screen
 // gets a button that opens Reporting through navbar.setNewTab, the way the
 // real screens do.
-jest.mock("../../../utility", () => ({
-    genericResourceGET: jest.fn(() => Promise.resolve(undefined)),
-    parseRoleNames: jest.fn(() => ({})),
+vi.mock("../../../utility", () => ({
+    genericResourceGET: vi.fn(() => Promise.resolve(undefined)),
+    parseRoleNames: vi.fn(() => ({})),
 }));
 
-jest.mock("../Navbar", () => ({
+vi.mock("../Navbar", () => ({
     __esModule: true,
     default: () => null,
 }));
 
-jest.mock("../../Admin/View/ViewCourses/AdminViewCourses", () => ({
+vi.mock("../../Admin/View/ViewCourses/AdminViewCourses", () => ({
     __esModule: true,
     default: ({ navbar }: { navbar: { setNewTab: (tab: string) => void } }) => (
         <button data-testid="open-reporting" onClick={() => navbar.setNewTab("Reporting")}>Courses screen</button>
     ),
 }));
 
-jest.mock("../../Admin/View/ViewUsers/AdminViewUsers", () => ({
+vi.mock("../../Admin/View/ViewUsers/AdminViewUsers", () => ({
     __esModule: true,
     default: ({ navbar }: { navbar: { setNewTab: (tab: string) => void } }) => (
         <button data-testid="open-reporting" onClick={() => navbar.setNewTab("Reporting")}>Users screen</button>
     ),
 }));
 
-jest.mock("../../Admin/View/Reporting/ReportingDashboard", () => ({
+vi.mock("../../Admin/View/Reporting/ReportingDashboard", () => ({
     __esModule: true,
     default: () => <div>Reporting screen</div>,
 }));
 
-jest.mock("../../Admin/View/ViewDashboard/RosterDashboard", () => ({
+vi.mock("../../Admin/View/ViewDashboard/RosterDashboard", () => ({
     __esModule: true,
     default: () => <div data-testid="roster-screen">Roster screen</div>,
 }));
 
-jest.mock("../../Admin/View/ViewDashboard/AssessmentDashboard", () => ({
+vi.mock("../../Admin/View/ViewDashboard/AssessmentDashboard", () => ({
     __esModule: true,
     default: () => <div>Assessment screen</div>,
 }));
@@ -63,7 +62,7 @@ afterEach(() => {
 });
 
 function openReporting(isSuperAdmin: boolean) {
-    render(<AppState userName="Test User" logout={jest.fn()} isSuperAdmin={isSuperAdmin} />);
+    render(<AppState userName="Test User" logout={vi.fn()} isSuperAdmin={isSuperAdmin} />);
     clickElementWithTestId("open-reporting");
     expect(screen.getByTestId("reporting-dashboard")).toBeInTheDocument();
 }

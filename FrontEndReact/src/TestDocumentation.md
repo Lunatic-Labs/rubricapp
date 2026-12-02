@@ -1,4 +1,4 @@
-This document will talk about the implementation and functionality of Jest Tests used for Skillbuilder.
+This document will talk about the implementation and functionality of the frontend tests used for Skillbuilder. They run on [Vitest](https://vitest.dev/).
 
 # What to know
 
@@ -43,7 +43,7 @@ In some of the test files, you will see that you can pass options to `waitFor`, 
 
 # Set up
 
-1. You will need to run Docker for jest tests to work so make sure Docker is running successfully before proceeding to the next step. Otherwise, tests will not be able to run successfully.
+1. You will need to run Docker for the tests to work so make sure Docker is running successfully before proceeding to the next step. Otherwise, tests will not be able to run successfully.
 
 2. In the `FrontEndReact` directory, locate the `.env` and change the `VITE_API_URL` port
 to 5050. Make sure to change it back to 5000 after you finish running tests/make any
@@ -56,9 +56,9 @@ implementation changes.
 
 5. The tests should successfully run and display the results of the tests that are ran.
 
-# How the jest tests work.
+# How the tests work.
 
-To get an idea on how jest tests works, I am going to walk through an example.
+To get an idea on how the tests work, I am going to walk through an example.
 
 Here is test 1 for `AdminAddCourse.test.tsx`
 

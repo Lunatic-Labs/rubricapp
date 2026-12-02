@@ -1,6 +1,5 @@
-import { test, expect } from "@jest/globals";
+import { test, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import StatusIndicator, { StatusIndicatorState } from "../StatusIndicator";
 
 test("StatusIndicator.test.tsx Test 1: NOT_STARTED should render a single gray outline circle", () => {

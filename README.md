@@ -342,7 +342,7 @@ Now build fresh without the cache and run `docker compose build` then `docker co
 The container will now run through the tests. Do not forget to change `-t` back to `-ds` once you are done testing.
 
 ### Frontend
-To launch the frontend Jest tests, run the following:
+To launch the frontend tests (Vitest), run the following:
 ```bash
 npm test
 ``` 
@@ -358,14 +358,14 @@ Change it to:
 ```bash
 CMD ["sh", "-c", "sleep 35 && npm start"]
 ```
-Do not forget to change it back. One key difference is that there is a sleep before the command is ran. This is to allow the backend setup since Jest tests make hits to the backend. You can adjust the timer to more or less depending on how fast the backend is ready on your system.
+Do not forget to change it back. One key difference is that there is a sleep before the command is ran. This is to allow the backend setup since the frontend tests make hits to the backend. You can adjust the timer to more or less depending on how fast the backend is ready on your system.
 
-**Note that running the Jest tests are not fast. It will look like it is frozen. It will then dump a lot of errors and warnings. Cleaning this up is still in progress.**
+**Note that running the frontend tests is not fast. It will look like it is frozen. It will then dump a lot of errors and warnings. Cleaning this up is still in progress.**
 
-Because there is a lot of output from Jest tests, I recommend running:
+Because there is a lot of output from the frontend tests, I recommend running:
 ```bash
-docker compose up > jestTests.txt 2>&1
+docker compose up > frontendTests.txt 2>&1
 ```
-This will keep your termianl uncluttered and log things in the `jestTests.txt` file.
+This will keep your termianl uncluttered and log things in the `frontendTests.txt` file.
 
 Now we will talk about how to create a backend test. Go to `BackEndFlask/Functions/test_files/test_genericImport.py`. We will be looking at `def test_should_fail_with_file_not_found`. The first thing to notice is that the function names will start with the word test followed by a brief description of what is being tested in snake case. The function needs to take the object `flask_mock_object` to be able to connect to the application. Use the same `with` line there in your function to use the applications context. If ever you want to use the database connection itself, then you can use `flask_mock_object.db`. Make sure to clean up any data that your function input to the database, so that the next test is working with a clean database.

@@ -1,6 +1,5 @@
-import { test, expect, jest } from "@jest/globals";
+import { test, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import ViewRatingsHeader from "../ViewRatingsHeader";
 import { AssessmentTask } from "../../../../../../types/AssessmentTask";
 
@@ -21,7 +20,7 @@ test("ViewRatingsHeader.test.tsx Test 1: should render the assessment task dropd
             navbar={{}}
             assessmentTasks={tasks}
             chosenAssessmentId=""
-            setChosenAssessmentId={jest.fn()}
+            setChosenAssessmentId={vi.fn()}
             csvCreation={null}
             userData={null}
         />
@@ -38,7 +37,7 @@ test("ViewRatingsHeader.test.tsx Test 2: should not label the assignment type wh
             navbar={{}}
             assessmentTasks={tasks}
             chosenAssessmentId=""
-            setChosenAssessmentId={jest.fn()}
+            setChosenAssessmentId={vi.fn()}
             csvCreation={null}
             userData={null}
         />
@@ -56,7 +55,7 @@ test("ViewRatingsHeader.test.tsx Test 3: should label a team assessment as \"Tea
             navbar={{}}
             assessmentTasks={tasks}
             chosenAssessmentId={5}
-            setChosenAssessmentId={jest.fn()}
+            setChosenAssessmentId={vi.fn()}
             csvCreation={null}
             userData={null}
         />
@@ -73,7 +72,7 @@ test("ViewRatingsHeader.test.tsx Test 4: should label an individual assessment a
             navbar={{}}
             assessmentTasks={tasks}
             chosenAssessmentId={5}
-            setChosenAssessmentId={jest.fn()}
+            setChosenAssessmentId={vi.fn()}
             csvCreation={null}
             userData={null}
         />

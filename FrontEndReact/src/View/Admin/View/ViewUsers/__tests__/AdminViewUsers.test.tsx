@@ -1,6 +1,5 @@
-import { test, expect } from "@jest/globals";
+import { test, expect } from "vitest";
 import { render, waitFor, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import Cookies from "universal-cookie";
 import Login from "../../../../Login/Login";
 

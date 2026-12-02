@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -81,5 +82,16 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
+  },
+
+  test: {
+    environment: 'jsdom',
+    // Jest's jsdom default; Vitest's would be http://localhost:3000/.
+    environmentOptions: { jsdom: { url: 'http://localhost/' } },
+    setupFiles: ['./src/setupTests.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
+    // One test file at a time (Jest's --runInBand): most suites log in to the
+    // real backend, and running them in parallel overloads it.
+    fileParallelism: false,
   },
 });

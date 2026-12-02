@@ -124,7 +124,7 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - test_type: jest
+          - test_type: vitest
     
           - test_type: pytest-unit
     
@@ -181,7 +181,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Install pytest tools
-        if: matrix.test_type != 'jest'
+        if: matrix.test_type != 'vitest'
         working-directory: BackEndFlask/
         run: |
           pip install pytest-xdist
@@ -212,7 +212,7 @@ jobs:
           sudo redis-server --daemonize yes
 
       - name: Add BackEndFlask to PYTHONPATH
-        if: matrix.test_type != 'jest'
+        if: matrix.test_type != 'vitest'
         working-directory: BackEndFlask/
         run: echo "PYTHONPATH=$PWD" >> $GITHUB_ENV
 
@@ -237,14 +237,14 @@ jobs:
             -vv --disable-warnings
 
       - name: Start backend
-        if: matrix.test_type == 'jest'
+        if: matrix.test_type == 'vitest'
         working-directory: BackEndFlask/
         run: |
           python3 setupEnv.py -ds &
           bash ../.github/workflows/wait_for_port.sh
 
       - name: Setup Nodejs 
-        if: matrix.test_type == 'jest'
+        if: matrix.test_type == 'vitest'
         uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -254,7 +254,7 @@ jobs:
             FrontEndReact/package-lock.json
 
       - name: Cache npm dependencies
-        if: matrix.test_type == 'jest'
+        if: matrix.test_type == 'vitest'
         uses: actions/cache@v5
         with:
           path: FrontEndReact/node_modules
@@ -263,20 +263,14 @@ jobs:
             ${{ runner.os }}-node-
 
       - name: Install Node dependencies
-        if: matrix.test_type == 'jest'
+        if: matrix.test_type == 'vitest'
         working-directory: FrontEndReact/
         run: npm ci
 
-      - name: Cache Jest
-        uses: actions/cache@v5
-        with:
-          path: /tmp/jest-cache
-          key: jest-${{ runner.os }}-${{ hashFiles('FrontEndReact/package-lock.json') }}
-
-      - name: Run Jest tests
-        if: matrix.test_type == 'jest'
+      - name: Run Vitest tests
+        if: matrix.test_type == 'vitest'
         working-directory: FrontEndReact/
-        run: npm test -- --all --cacheDirectory /tmp/jest-cache
+        run: npm test
         env:
           REACT_APP_API_URL: "http://127.0.0.1:5000/api"
 

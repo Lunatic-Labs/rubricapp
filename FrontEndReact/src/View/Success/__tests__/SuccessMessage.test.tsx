@@ -1,6 +1,5 @@
-import { test, expect } from "@jest/globals";
+import { test, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import SuccessMessage from "../SuccessMessage";
 
 test("SuccessMessage.test.tsx Test 1: should render the success alert with the given message", () => {

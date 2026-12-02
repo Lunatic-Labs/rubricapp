@@ -1,6 +1,5 @@
-import { test, expect } from "@jest/globals";
+import { test, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import TeamMembers from "../TeamMembers";
 
 test("TeamMembers.test.tsx Test 1: should render a row for each team member", () => {

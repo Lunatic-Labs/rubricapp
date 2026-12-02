@@ -1,6 +1,5 @@
-import { test, expect } from "@jest/globals";
+import { test, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import DynamicLoadingSpinner from "../DynamicLoading";
 
 test("DynamicLoading.test.tsx Test 1: should render a progressbar with default size when no props are given", () => {
