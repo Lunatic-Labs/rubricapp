@@ -1,4 +1,4 @@
-import { test, expect, jest, beforeEach } from "@jest/globals";
+import { test, expect, vi, beforeEach, type Mock } from "vitest";
 import { genericResourcePUT, genericResourceGET } from "../utility";
 import { logger } from "../logger";
 
@@ -10,7 +10,7 @@ import { logger } from "../logger";
 
 const cookieStore: Record<string, any> = {};
 
-jest.mock("universal-cookie", () => {
+vi.mock("universal-cookie", () => {
   return {
     __esModule: true,
     default: class {
@@ -26,19 +26,19 @@ jest.mock("universal-cookie", () => {
 });
 
 function makeComponent() {
-  return { setState: jest.fn() } as any;
+  return { setState: vi.fn() } as any;
 }
 
 // The stubbed responses are partial Response objects, so type the mock loosely.
 function fetchMock() {
-  return global.fetch as jest.Mock<(...args: any[]) => Promise<any>>;
+  return global.fetch as Mock<(...args: any[]) => Promise<any>>;
 }
 
 beforeEach(() => {
   cookieStore["access_token"] = "test-access-token";
   cookieStore["refresh_token"] = "test-refresh-token";
   cookieStore["user"] = { user_id: "42" };
-  (global as any).fetch = jest.fn();
+  (global as any).fetch = vi.fn();
 });
 
 test("genericResourceFetch Test 1: resolves with state on a successful response", async () => {

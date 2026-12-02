@@ -1,6 +1,5 @@
-import { test, expect, jest, beforeEach, afterEach } from "@jest/globals";
+import { test, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import Cookies from "universal-cookie";
 import { clickElementWithTestId } from "../../../testUtilities";
 import AppState from "../AppState";
@@ -8,24 +7,24 @@ import AppState from "../AppState";
 // These tests cover how AppState records screens in browser history, so the
 // backend calls and the real screens are stubbed out. Each stub screen can
 // switch to the other through navbar.setNewTab, the way real screens do.
-jest.mock("../../../utility", () => ({
-    genericResourceGET: jest.fn(() => Promise.resolve(undefined)),
-    parseRoleNames: jest.fn(() => ({})),
+vi.mock("../../../utility", () => ({
+    genericResourceGET: vi.fn(() => Promise.resolve(undefined)),
+    parseRoleNames: vi.fn(() => ({})),
 }));
 
-jest.mock("../Navbar", () => ({
+vi.mock("../Navbar", () => ({
     __esModule: true,
     default: () => null,
 }));
 
-jest.mock("../../Admin/View/ViewCourses/AdminViewCourses", () => ({
+vi.mock("../../Admin/View/ViewCourses/AdminViewCourses", () => ({
     __esModule: true,
     default: ({ navbar }: { navbar: { setNewTab: (tab: string) => void } }) => (
         <button data-testid="go-to-roster" onClick={() => navbar.setNewTab("Users")}>Courses screen</button>
     ),
 }));
 
-jest.mock("../../Admin/View/ViewDashboard/RosterDashboard", () => ({
+vi.mock("../../Admin/View/ViewDashboard/RosterDashboard", () => ({
     __esModule: true,
     default: () => <div data-testid="roster-screen">Roster screen</div>,
 }));
@@ -44,7 +43,7 @@ afterEach(() => {
 });
 
 function renderAppState() {
-    return render(<AppState userName="Test User" logout={jest.fn()} />);
+    return render(<AppState userName="Test User" logout={vi.fn()} />);
 }
 
 test("AppState.test.tsx Test 1: browser Back should return to the previous screen", async () => {

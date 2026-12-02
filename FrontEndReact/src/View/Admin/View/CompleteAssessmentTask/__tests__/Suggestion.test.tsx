@@ -1,7 +1,6 @@
-import { test, expect, jest } from "@jest/globals";
+import { test, expect, vi } from "vitest";
 import { useState } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import Suggestion from "../Suggestion";
 
 function makeNavbar(isReadOnly: boolean) {
@@ -42,8 +41,8 @@ test("Suggestion.test.tsx Test 1: should render unchecked when the corresponding
             id={1}
             suggestions={["0", "0", "0"]}
             suggestion="Add more examples"
-            setSuggestions={jest.fn()}
-            autosave={jest.fn()}
+            setSuggestions={vi.fn()}
+            autosave={vi.fn()}
         />
     );
 
@@ -58,8 +57,8 @@ test("Suggestion.test.tsx Test 2: should render checked when the corresponding s
             id={1}
             suggestions={["0", "1", "0"]}
             suggestion="Add more examples"
-            setSuggestions={jest.fn()}
-            autosave={jest.fn()}
+            setSuggestions={vi.fn()}
+            autosave={vi.fn()}
         />
     );
 
@@ -67,7 +66,7 @@ test("Suggestion.test.tsx Test 2: should render checked when the corresponding s
 });
 
 test("Suggestion.test.tsx Test 3: clicking should toggle the checkbox and report the updated suggestions string", () => {
-    const autosave = jest.fn();
+    const autosave = vi.fn();
 
     render(<SuggestionHarness autosave={autosave} />);
 
@@ -78,8 +77,8 @@ test("Suggestion.test.tsx Test 3: clicking should toggle the checkbox and report
 });
 
 test("Suggestion.test.tsx Test 4: should be disabled and ignore clicks when the task is read-only", () => {
-    const setSuggestions = jest.fn();
-    const autosave = jest.fn();
+    const setSuggestions = vi.fn();
+    const autosave = vi.fn();
 
     render(
         <Suggestion
@@ -108,8 +107,8 @@ test("Suggestion.test.tsx Test 5: should sync its checked state when the suggest
             id={0}
             suggestions={["0"]}
             suggestion="Add more examples"
-            setSuggestions={jest.fn()}
-            autosave={jest.fn()}
+            setSuggestions={vi.fn()}
+            autosave={vi.fn()}
         />
     );
 
@@ -121,8 +120,8 @@ test("Suggestion.test.tsx Test 5: should sync its checked state when the suggest
             id={0}
             suggestions={["1"]}
             suggestion="Add more examples"
-            setSuggestions={jest.fn()}
-            autosave={jest.fn()}
+            setSuggestions={vi.fn()}
+            autosave={vi.fn()}
         />
     );
 

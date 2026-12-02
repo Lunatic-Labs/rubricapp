@@ -1,4 +1,4 @@
-import { test, expect } from "@jest/globals";
+import { test, expect } from "vitest";
 import { formatLastLogin } from "../formatLastLogin";
 
 // Intl output uses narrow no-break spaces in some ICU versions; compare on plain spaces.

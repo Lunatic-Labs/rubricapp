@@ -1,6 +1,7 @@
 // Flat-config port of the rules from eslint-config-react-app (+ react-app/jest),
 // which is unmaintained and pinned to ESLint 8. Rule levels match the original;
-// renamed/removed rules are noted inline.
+// renamed/removed rules are noted inline. The react-app/jest rules now come from
+// @vitest/eslint-plugin, since the tests run on Vitest.
 //
 // Stays on ESLint 9: eslint-plugin-react and eslint-plugin-jsx-a11y don't support
 // ESLint 10 (react's version "detect" calls the removed context.getFilename()).
@@ -9,7 +10,7 @@ import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import importX from "eslint-plugin-import-x";
-import jest from "eslint-plugin-jest";
+import vitest from "@vitest/eslint-plugin";
 import testingLibrary from "eslint-plugin-testing-library";
 import stylistic from "@stylistic/eslint-plugin";
 import globals from "globals";
@@ -39,7 +40,6 @@ export default tseslint.config(
                 ...globals.browser,
                 ...globals.commonjs,
                 ...globals.es2015,
-                ...globals.jest,
                 ...globals.node,
             },
         },
@@ -221,19 +221,18 @@ export default tseslint.config(
 
     {
         files: ["**/__tests__/**/*", "**/*.{spec,test}.*"],
-        plugins: { jest, "testing-library": testingLibrary },
-        languageOptions: { globals: globals.jest },
+        plugins: { vitest, "testing-library": testingLibrary },
         rules: {
-            "jest/no-conditional-expect": "error",
-            "jest/no-identical-title": "error",
-            "jest/no-interpolation-in-snapshots": "error",
-            "jest/no-jasmine-globals": "error",
+            "vitest/no-conditional-expect": "error",
+            "vitest/no-identical-title": "error",
+            "vitest/no-interpolation-in-snapshots": "error",
+            // jest/no-jasmine-globals has no Vitest counterpart: Vitest has no Jasmine globals
             // jest/no-jest-import was removed from eslint-plugin-jest
-            "jest/no-mocks-import": "error",
-            "jest/valid-describe-callback": "error",
-            "jest/valid-expect": "error",
-            "jest/valid-expect-in-promise": "error",
-            "jest/valid-title": "warn",
+            "vitest/no-mocks-import": "error",
+            "vitest/valid-describe-callback": "error",
+            "vitest/valid-expect": "error",
+            "vitest/valid-expect-in-promise": "error",
+            "vitest/valid-title": "warn",
 
             "testing-library/await-async-queries": "error", // was await-async-query
             "testing-library/await-async-utils": "error",

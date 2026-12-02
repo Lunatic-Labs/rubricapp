@@ -82,14 +82,12 @@ written inside the container (you'd then need to `docker cp` it out to view it).
 
 ## Frontend coverage
 
-The frontend build tooling migrated from Create React App to Vite; tests run directly
-through Jest now (`package.json`'s `test` script is just `jest`, not `react-scripts
-test`).
+Frontend tests run on Vitest, configured in the `test` block of
+`FrontEndReact/vite.config.ts`. Coverage uses `@vitest/coverage-v8`.
 
-**Node version:** the project now requires Node 24 (see `.github/workflows/ci.yml`),
-and current dependency versions (`@babel/core@8`, which is ESM-only) fail under Node
-18/20 with `Error [ERR_REQUIRE_ESM]` when `babel-jest` tries to `require()` it. If
-your default `node -v` is older, switch first, e.g. via nvm:
+**Node version:** use Node 24, as CI does (see `.github/workflows/ci.yml`). Vitest and
+jsdom need Node 22.12+ or 24.15+. If your default `node -v` is older, switch first,
+e.g. via nvm:
 
 ```bash
 nvm use 24   # or: nvm install 24 if you don't have it yet
@@ -104,17 +102,16 @@ docker port rubricapp-backend-1
 
 `FrontEndReact/.env`'s `VITE_API_URL` is usually `http://127.0.0.1:5000/api`, which
 may not match that mapped port. Rather than editing `.env`, override it just for this
-run — an env var set on the command line takes precedence over the `.env` file. Code
-reads it via `import.meta.env.VITE_API_URL`, which `babel-plugin-transform-vite-meta-env`
-rewrites to `process.env.VITE_API_URL` for Jest, so a plain shell env var works:
+run. Code reads it via `import.meta.env.VITE_API_URL`, and Vite gives a variable set
+on the command line priority over the `.env` file:
 
 ```bash
 cd FrontEndReact
-CI=true VITE_API_URL=http://127.0.0.1:<mapped-port>/api npx jest --coverage --watchAll=false
+VITE_API_URL=http://127.0.0.1:<mapped-port>/api npx vitest run --coverage
 ```
 
 The summary prints to the terminal; a full browsable report is written to
-`FrontEndReact/coverage/lcov-report/index.html`.
+`FrontEndReact/coverage/index.html`.
 
 **Note:** some Admin-side tests (`AdminAddCourse`, `AdminAddUser`,
 `AdminViewTeamMembers`, `AdminBulkUpload`, and similar) depend on demo data — seeded

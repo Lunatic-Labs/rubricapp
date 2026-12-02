@@ -1,6 +1,5 @@
-import { test, expect, jest } from "@jest/globals";
+import { test, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import TextArea from "../TextArea";
 
 function makeNavbar(isReadOnly: boolean) {
@@ -11,9 +10,9 @@ test("TextArea.test.tsx Test 1: should render with the current value", () => {
     render(
         <TextArea
             navbar={makeNavbar(false)}
-            setComments={jest.fn()}
+            setComments={vi.fn()}
             currentValue="Needs more detail"
-            autosave={jest.fn()}
+            autosave={vi.fn()}
         />
     );
 
@@ -21,8 +20,8 @@ test("TextArea.test.tsx Test 1: should render with the current value", () => {
 });
 
 test("TextArea.test.tsx Test 2: should call setComments and autosave when the value changes and the task is not read-only", () => {
-    const setComments = jest.fn();
-    const autosave = jest.fn();
+    const setComments = vi.fn();
+    const autosave = vi.fn();
 
     render(
         <TextArea
@@ -42,8 +41,8 @@ test("TextArea.test.tsx Test 2: should call setComments and autosave when the va
 });
 
 test("TextArea.test.tsx Test 3: should be disabled and not call setComments/autosave when the task is read-only", () => {
-    const setComments = jest.fn();
-    const autosave = jest.fn();
+    const setComments = vi.fn();
+    const autosave = vi.fn();
 
     render(
         <TextArea

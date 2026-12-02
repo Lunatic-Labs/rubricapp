@@ -1,9 +1,6 @@
 import { screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import '@testing-library/jest-dom';
-
-// Declare expect as global for Jest environment
-declare const expect: any;
+import { expect } from 'vitest';
 
 export function clickElementWithTestId(testId: string) { // given a data-testid it will click on it
     fireEvent.click(screen.getByTestId(testId));

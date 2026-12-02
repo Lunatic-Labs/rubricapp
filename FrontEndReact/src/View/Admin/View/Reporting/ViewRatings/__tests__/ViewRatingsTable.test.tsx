@@ -1,6 +1,5 @@
-import { test, expect } from "@jest/globals";
+import { test, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import ViewRatingsTable from "../ViewRatingsTable";
 import { AssessmentTask } from "../../../../../../types/AssessmentTask";
 import { Category } from "../../../../../../types/Category";

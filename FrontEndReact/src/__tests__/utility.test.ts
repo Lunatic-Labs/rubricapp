@@ -1,4 +1,4 @@
-import { test, expect } from "@jest/globals";
+import { test, expect } from "vitest";
 import { getDueDateString } from "../utility";
 test("utility.test.ts Test 1: Verify getDueDateString output is correct", () => {
 	// getDueDateString must return a valid UTC ISO 8601 string matching toISOString().

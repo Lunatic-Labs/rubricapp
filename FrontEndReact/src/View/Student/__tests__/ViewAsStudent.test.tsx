@@ -1,5 +1,5 @@
 import { render, waitFor, screen, fireEvent, cleanup } from "@testing-library/react";
-import { beforeEach, afterEach, afterAll, test, describe, expect, jest } from "@jest/globals";
+import { beforeEach, afterEach, afterAll, test, describe, expect, vi, type MockedFunction, type MockedClass } from "vitest";
 import Cookies from 'universal-cookie';
 import {
     clickElementWithTestId,
@@ -9,25 +9,25 @@ import {
 } from "../../../testUtilities";
 import Login from "../../Login/Login";
 
-// 1. DEFINE MOCKS - Values must be inline (jest.mock is hoisted)
-jest.mock('../../../App', () => ({
+// 1. DEFINE MOCKS - Values must be inline (vi.mock is hoisted)
+vi.mock('../../../App', () => ({
     apiUrl: 'http://localhost:5000/api',
     demoAdminPassword: 'testpassword123',
 }));
 
-jest.mock('universal-cookie');
+vi.mock('universal-cookie');
 
-jest.mock('../../../refreshLock', () => ({
+vi.mock('../../../refreshLock', () => ({
     refreshAccessTokens: () => Promise.resolve({ success: true })
 }));
 
-const MockedCookies = Cookies as jest.MockedClass<typeof Cookies>;
+const MockedCookies = Cookies as MockedClass<typeof Cookies>;
 
 // Constants
 const mockDemoAdminPassword = 'testpassword123';
 
 // GLOBAL MOCKS & STATE
-// window.location.reload/assign are already jest spies via jest-location-mock (setupTests.ts).
+// window.location.reload/assign are already vi spies, from the location stub in setupTests.ts.
 const originalFetch = global.fetch;
 
 const sessionStorageMock = (() => {
@@ -41,7 +41,7 @@ const sessionStorageMock = (() => {
 })();
 Object.defineProperty(window, 'sessionStorage', { value: sessionStorageMock });
 
-window.alert = jest.fn();
+window.alert = vi.fn();
 
 // Aria Labels
 const lf = "login-form";
@@ -52,7 +52,7 @@ const ct = "courses-title";
 const vcib = "view-course-icon-button";
 const vasb = "view-as-student-button";
 
-jest.setTimeout(30000);
+vi.setConfig({ testTimeout: 30000 });
 
 describe("View as Student Feature Tests", () => {
     let cookieStore: Record<string, any> = {};
@@ -112,7 +112,7 @@ describe("View as Student Feature Tests", () => {
     ];
 
     const setupFetchMock = (overrides: any = {}) => {
-        global.fetch = jest.fn((url: string) => {
+        global.fetch = vi.fn((url: string) => {
             const urlStr = String(url);
 
             // Handle login endpoint
@@ -368,32 +368,33 @@ describe("View as Student Feature Tests", () => {
         }
 
         const mockInstance = {
-            get: jest.fn((key: string) => cookieStore[key]),
-            set: jest.fn((key: string, val: any, _options?: object) => { cookieStore[key] = val; }),
-            remove: jest.fn((key: string, _options?: object) => { delete cookieStore[key]; }),
+            get: vi.fn((key: string) => cookieStore[key]),
+            set: vi.fn((key: string, val: any, _options?: object) => { cookieStore[key] = val; }),
+            remove: vi.fn((key: string, _options?: object) => { delete cookieStore[key]; }),
         };
-        MockedCookies.mockImplementation(() => mockInstance as any);
+        // A regular function: Vitest calls this with `new`, which arrow functions reject.
+        MockedCookies.mockImplementation(function () { return mockInstance as any; });
         return mockInstance;
     };
 
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
         sessionStorage.clear();
         cookieStore = {};
-        (window.location.reload as jest.MockedFunction<() => void>).mockClear();
-        (window.alert as jest.MockedFunction<(message?: any) => void>).mockClear();
+        (window.location.reload as MockedFunction<() => void>).mockClear();
+        (window.alert as MockedFunction<(message?: any) => void>).mockClear();
         setupFetchMock();
     });
 
     afterEach(async () => {
         cleanup();
-        jest.clearAllMocks();
+        vi.clearAllMocks();
         sessionStorage.clear();
         cookieStore = {};
     });
 
     afterAll(() => {
-        jest.restoreAllMocks();
+        vi.restoreAllMocks();
         if (originalFetch) { global.fetch = originalFetch; }
         sessionStorage.clear();
     });

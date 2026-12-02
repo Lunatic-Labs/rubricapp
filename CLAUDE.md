@@ -62,17 +62,17 @@ Run the full suites against the `docker compose` stack, as described in `Manuals
    ```
 
 4. **Frontend** (from `FrontEndReact/`), on the host:
-   - Use **Node 24** (`nvm use 24`), as CI does. Older Node fails with `ERR_REQUIRE_ESM` because `@babel/core@8` is ESM-only.
+   - Use **Node 24** (`nvm use 24`), as CI does. jsdom 31 declares Node 22.22.2+ or 24.15+; npm only warns below that (EBADENGINE), but update Node if tests behave oddly.
    - Run `npm install` after switching branches. Branches can differ in dependencies (e.g. `mui-datatables` vs `@mui/x-data-grid`), and a stale `node_modules` makes suites fail with "Cannot find module".
    - `.env`'s `VITE_API_URL` usually says port `5000`, which won't match the Docker port. Override it for the run instead of editing `.env`:
 
    ```bash
-   CI=true VITE_API_URL=http://127.0.0.1:5050/api npx jest --watchAll=false --runInBand   # all
-   CI=true VITE_API_URL=http://127.0.0.1:5050/api npx jest path/to/File.test.tsx          # single file
-   # add --coverage for a report in FrontEndReact/coverage/lcov-report/index.html
+   VITE_API_URL=http://127.0.0.1:5050/api npx vitest run                          # all
+   VITE_API_URL=http://127.0.0.1:5050/api npx vitest run path/to/File.test.tsx    # single file
+   # add --coverage for a report in FrontEndReact/coverage/index.html
    ```
 
-   Use `--runInBand` for the full suite. Run in parallel, the login-driven Admin suites (`AdminAddCourse`, `AdminAddUser`, `AdminViewTeamMembers`, `AdminBulkUpload`, `AdminEditTeamMembers`, `AdminAddAssessmentTask`) overload the backend. `waitFor` then times out after its default 1s, and the failures show up as `Unable to find a label with the text of: coursesTitle` with the login form still rendered. If that error appears in a serial run, the cause is more likely missing demo data: seed it (`setupEnv.py -d`) before treating it as a regression. `ECONNREFUSED` in the output means the backend isn't reachable at `VITE_API_URL`.
+   Tests are written for [Vitest](https://vitest.dev/), configured in the `test` block of `vite.config.ts`. It runs one test file at a time (`fileParallelism: false`), because run in parallel, the login-driven Admin suites (`AdminAddCourse`, `AdminAddUser`, `AdminViewTeamMembers`, `AdminBulkUpload`, `AdminEditTeamMembers`, `AdminAddAssessmentTask`) overload the backend. `waitFor` then times out after its default 1s, and the failures show up as `Unable to find a label with the text of: coursesTitle` with the login form still rendered. If that error appears in a serial run, the cause is more likely missing demo data: seed it (`setupEnv.py -d`) before treating it as a regression. `ECONNREFUSED` in the output means the backend isn't reachable at `VITE_API_URL`.
 
 CI (`.github/workflows/ci.yml`) runs `pytest Tests/unit`, sharded `pytest Tests/integration` (3 shards), `npm test`, and `npx eslint --max-warnings=0 .` on the frontend. Match these locally before pushing.
 
@@ -95,5 +95,5 @@ CI (`.github/workflows/ci.yml`) runs `pytest Tests/unit`, sharded `pytest Tests/
 - `Manuals/TECHNICAL_DOCUMENTATION.md` — entry-level architecture tour.
 - `Manuals/OAuth2-instructions.md`, `Manuals/HowToChangeDBPasswords.md`, `Manuals/BACKUP_SQL_INSTRUCTIONS.md` — ops/setup procedures.
 - `BackEndFlask/Tests/TEST_PLAN.md`, `TEST_PLAN_2.md` — backend test scope/strategy.
-- `FrontEndReact/src/JestTestDocumentation.md` — how the `data-testid`-driven Jest test helpers work.
+- `FrontEndReact/src/TestDocumentation.md` — how the `data-testid`-driven test helpers work.
 - `FrontEndReact/src/TYPES.md` — shared TypeScript type reference.

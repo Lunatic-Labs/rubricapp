@@ -1,4 +1,4 @@
-import { test, expect, jest, beforeEach, afterEach } from "@jest/globals";
+import { test, expect, vi, beforeEach, afterEach, type Mock } from "vitest";
 import { waitFor } from "@testing-library/react";
 import ScreenHistory from "../screenHistory";
 
@@ -8,7 +8,7 @@ interface Screen {
 }
 
 let screenHistory: ScreenHistory<Screen>;
-let onRestore: jest.Mock<(screen: Screen) => void>;
+let onRestore: Mock<(screen: Screen) => void>;
 
 function makeScreenHistory(): ScreenHistory<Screen> {
     return new ScreenHistory<Screen>((screen) => screen.tab, onRestore);
@@ -23,7 +23,7 @@ async function goBackAndExpectRestore(expected: Screen): Promise<void> {
 }
 
 beforeEach(() => {
-    onRestore = jest.fn();
+    onRestore = vi.fn();
     screenHistory = makeScreenHistory();
 });
 

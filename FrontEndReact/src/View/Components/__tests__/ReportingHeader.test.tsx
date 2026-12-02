@@ -1,6 +1,5 @@
-import { test, expect, jest } from "@jest/globals";
+import { test, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {
     clickElementWithTestId
 } from "../../../testUtilities";
@@ -23,14 +22,14 @@ function makeNavbar(isSuperAdmin = false) {
 }
 
 test("ReportingHeader.test.tsx Test 1: should render the chosen course's info and the report tabs", () => {
-    render(<ReportingMainHeader navbar={makeNavbar()} setTab={jest.fn()} activeTab="Assessment Status" />);
+    render(<ReportingMainHeader navbar={makeNavbar()} setTab={vi.fn()} activeTab="Assessment Status" />);
 
     expect(screen.getByText("Comparative Programming Languages")).toBeInTheDocument();
     expect(screen.getByTestId("assessment-status-tab")).toBeInTheDocument();
 });
 
 test("ReportingHeader.test.tsx Test 2: clicking a report tab should call setTab with the matching label", () => {
-    const setTab = jest.fn();
+    const setTab = vi.fn();
 
     render(<ReportingMainHeader navbar={makeNavbar()} setTab={setTab} activeTab="Assessment Status" />);
 
@@ -40,7 +39,7 @@ test("ReportingHeader.test.tsx Test 2: clicking a report tab should call setTab 
 });
 
 test("ReportingHeader.test.tsx Test 3: should hide the Ratings and Feedback tab from a super admin", () => {
-    render(<ReportingMainHeader navbar={makeNavbar(true)} setTab={jest.fn()} activeTab="Assessment Status" />);
+    render(<ReportingMainHeader navbar={makeNavbar(true)} setTab={vi.fn()} activeTab="Assessment Status" />);
 
     expect(screen.queryByTestId("rating-and-feedback-tab")).not.toBeInTheDocument();
 });
@@ -48,13 +47,13 @@ test("ReportingHeader.test.tsx Test 3: should hide the Ratings and Feedback tab 
 // AppState renders the Reporting page's back button, above this header (see
 // AppStateReportingBackButton.test.tsx). This header must not add a second one.
 test("ReportingHeader.test.tsx Test 4: should not render its own back button for an admin", () => {
-    render(<ReportingMainHeader navbar={makeNavbar()} setTab={jest.fn()} activeTab="Assessment Status" />);
+    render(<ReportingMainHeader navbar={makeNavbar()} setTab={vi.fn()} activeTab="Assessment Status" />);
 
     expect(screen.queryByTestId("main-header-back-button")).not.toBeInTheDocument();
 });
 
 test("ReportingHeader.test.tsx Test 5: should not render its own back button for a super admin", () => {
-    render(<ReportingMainHeader navbar={makeNavbar(true)} setTab={jest.fn()} activeTab="Assessment Status" />);
+    render(<ReportingMainHeader navbar={makeNavbar(true)} setTab={vi.fn()} activeTab="Assessment Status" />);
 
     expect(screen.queryByTestId("main-header-back-button")).not.toBeInTheDocument();
 });

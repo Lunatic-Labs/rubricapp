@@ -1,6 +1,5 @@
-import { test, expect, jest } from "@jest/globals";
+import { test, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import AssessmentTaskDropdown from "../AssessmentTaskDropdown";
 import { AssessmentTask } from "../../../types/AssessmentTask";
 import {
@@ -16,7 +15,7 @@ test("AssessmentTaskDropdown.test.tsx Test 1: should show a disabled placeholder
         <AssessmentTaskDropdown
             assessmentTasks={[]}
             chosenAssessmentId=""
-            setChosenAssessmentId={jest.fn()}
+            setChosenAssessmentId={vi.fn()}
         />
     );
 
@@ -31,7 +30,7 @@ test("AssessmentTaskDropdown.test.tsx Test 2: should list every assessment task 
         <AssessmentTaskDropdown
             assessmentTasks={tasks}
             chosenAssessmentId={1}
-            setChosenAssessmentId={jest.fn()}
+            setChosenAssessmentId={vi.fn()}
         />
     );
 
@@ -42,7 +41,7 @@ test("AssessmentTaskDropdown.test.tsx Test 2: should list every assessment task 
 
 test("AssessmentTaskDropdown.test.tsx Test 3: should call setChosenAssessmentId with the selected task's id", async () => {
     const tasks = [makeTask(1, "Homework 1"), makeTask(2, "Homework 2")];
-    const setChosenAssessmentId = jest.fn();
+    const setChosenAssessmentId = vi.fn();
 
     render(
         <AssessmentTaskDropdown
