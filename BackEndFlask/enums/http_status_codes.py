@@ -23,8 +23,10 @@ class HttpStatus(Enum):
     UNAUTHORIZED      = 401
     FORBIDDEN         = 403
     NOT_FOUND         = 404
+    CONFLICT          = 409
     CONTENT_TOO_LARGE = 413
-    TOO_MANY_REQUESTS = 429
+    UNPROCESSABLE_ENTITY = 422
+    TOO_MANY_REQUESTS    = 429
     # Server errors
     INTERNAL_SERVER_ERROR = 500
     BAD_GATEWAY           = 502
