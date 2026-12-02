@@ -392,11 +392,10 @@ def verify_team_password():
             return create_good_response(
                 {"message": "Password is correct."}, HttpStatus.OK.value, "assessment_tasks"
             )
-        else:
-            raise IncorrectTeamPassword()
+        raise IncorrectTeamPassword()
     except RubricAppError as e:
         return create_bad_response(e.message, "assessment_tasks", e.http_status)
-    except Exception:
+    except Exception as e:
         logger.exception(f"verify_team_password failed: {e}")
         return create_bad_response(
             "Unexpected error verifying the team password.",
