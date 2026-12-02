@@ -135,11 +135,20 @@ export function getManualInstallPlatform(): ManualInstallPlatform {
     // isChromium below, since a WebView's UA otherwise contains "Chrome"
     // and would match that check first.
     const isAndroidWebView = isAndroid && /;\s*wv\)/i.test(ua);
+    // Unlike Firefox's version rollout (deliberately not parsed -- see
+    // 'windows-firefox' above), Safari's "Version/X" token is reliable:
+    // Apple ties it tightly to macOS releases. "Add to Dock" only exists
+    // from Safari 17 onward, so an older Mac Safari falls through to
+    // 'unsupported' below instead, which is the honest answer for it --
+    // there's no older manual install path to describe either.
+    const safariVersionMatch = ua.match(/version\/(\d+)/i);
+    const safariVersion = safariVersionMatch?.[1] ? parseInt(safariVersionMatch[1], 10) : 0;
+    const supportsAddToDock = safariVersion >= 17;
 
     if (isIOSDevice || isDesktopModeIPad) {
         return 'ios';
     }
-    if (isMac && isSafari) {
+    if (isMac && isSafari && supportsAddToDock) {
         return 'macos-safari';
     }
     if (isAndroidWebView) {
