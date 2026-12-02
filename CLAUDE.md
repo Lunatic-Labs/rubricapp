@@ -62,7 +62,7 @@ Run the full suites against the `docker compose` stack, as described in `Manuals
    ```
 
 4. **Frontend** (from `FrontEndReact/`), on the host:
-   - Use **Node 24** (`nvm use 24`), as CI does. Vitest and jsdom need Node 22.12+ or 24.15+, so older versions fail before any test runs.
+   - Use **Node 24** (`nvm use 24`), as CI does. jsdom 31 declares Node 22.22.2+ or 24.15+; npm only warns below that (EBADENGINE), but update Node if tests behave oddly.
    - Run `npm install` after switching branches. Branches can differ in dependencies (e.g. `mui-datatables` vs `@mui/x-data-grid`), and a stale `node_modules` makes suites fail with "Cannot find module".
    - `.env`'s `VITE_API_URL` usually says port `5000`, which won't match the Docker port. Override it for the run instead of editing `.env`:
 
