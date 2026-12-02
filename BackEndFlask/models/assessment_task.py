@@ -5,6 +5,7 @@ from models.utility import error_log
 from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from enums.roles import Roles
+from errors.not_found import AssessmentTaskNotFound
 from models.checkin import delete_checkins_over_team_count, delete_latest_checkins_over_team_size
 
 """
@@ -81,7 +82,7 @@ def get_assessment_task(assessment_task_id):
     one_assessment_task = AssessmentTask.query.filter_by(assessment_task_id=assessment_task_id).first()
 
     if one_assessment_task is None:
-        raise InvalidAssessmentTaskID(assessment_task_id)
+        raise AssessmentTaskNotFound(assessment_task_id)
 
     return one_assessment_task
 
