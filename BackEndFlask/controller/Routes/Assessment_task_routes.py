@@ -382,7 +382,7 @@ def verify_team_password():
         assessment_task_id = data.get("assessment_task_id")
         entered_password = data.get("password")
         if not isinstance(entered_password, str):
-            raise InvalidType("Password", "String", entered_password)
+            raise InvalidType("Password", "str", entered_password)
         assessment_task_instance = get_assessment_task(assessment_task_id)
         correct_password = assessment_task_instance.create_team_password
 
