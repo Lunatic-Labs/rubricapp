@@ -12,7 +12,7 @@ from models.team import get_team
 from models.user import get_user
 from models.assessment_task import *
 from models.course import get_course
-from errors.Base import RubricAppError
+from BackEndFlask.errors.base import RubricAppError
 from controller.Route_response import *
 from enums.http_status_codes import HttpStatus
 from models.user_course import get_user_courses_by_user_id

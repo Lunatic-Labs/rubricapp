@@ -1,4 +1,4 @@
-from errors.Base import RubricAppError
+from BackEndFlask.errors.base import RubricAppError
 from enums.http_status_codes import HttpStatus
 
 
