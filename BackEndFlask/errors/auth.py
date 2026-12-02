@@ -11,6 +11,7 @@ class IncorrectTeamPassword(RubricAppError):
     """
 
     def __init__(self):
+        """Takes no arguments. The client sees "Incorrect password."."""
         super().__init__("Incorrect password.", HttpStatus.BAD_REQUEST)
 
 
@@ -18,6 +19,7 @@ class TeamPasswordNotSet(RubricAppError):
     """Raised when an assessment task has no team switch password set (400)."""
 
     def __init__(self):
+        """Takes no arguments. The client sees "No team switch password set for this assessment task"."""
         super().__init__(
             "No team switch password set for this assessment task.",
             HttpStatus.BAD_REQUEST,

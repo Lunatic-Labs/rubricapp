@@ -13,6 +13,10 @@ class MissingParameters(RubricAppError):
     """
 
     def __init__(self, message: str):
+        """
+        Args:
+            message (str): Names only what is missing, e.g. "password, assessment_task_id".
+        """
         super().__init__("Missing Information: " + message, HttpStatus.BAD_REQUEST)
 
 
@@ -30,6 +34,12 @@ class InvalidType(RubricAppError):
     """
 
     def __init__(self, feild: str, type_expected: str, received: any):
+        """
+        Args:
+            field (str): Name of the offending field.
+            expected (str): Name of the type the field must have, e.g. "str".
+            received (Any): The value that was actually sent.
+        """
         super().__init__(
             f"Expected {feild} to be of type {type_expected}, got {type(received).__name__}.",
             HttpStatus.BAD_REQUEST,

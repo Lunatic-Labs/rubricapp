@@ -1,23 +1,32 @@
+# for constant-time string comparison
+import hmac
 from flask import request
 from flask_sqlalchemy import *
 from marshmallow import fields
+from flask_jwt_extended import jwt_required
+
 from controller import bp
+from models.logger import logger
+from models.role import get_role
+from models.team import get_team
+from models.user import get_user
 from models.assessment_task import *
 from models.course import get_course
-from models.user   import get_user
-from models.team   import get_team
-from models.role   import get_role
+from errors.Base import RubricAppError
 from controller.Route_response import *
-from models.user_course import get_user_courses_by_user_id
-from models.assessment_task import get_assessment_task, get_valid_ta_tasks_via_course
 from enums.http_status_codes import HttpStatus
+from models.user_course import get_user_courses_by_user_id
+from errors.validation import MissingParameters, InvalidType
+from errors.auth import IncorrectTeamPassword, TeamPasswordNotSet
+from models.assessment_task import get_assessment_task, get_valid_ta_tasks_via_course
 
-from flask_jwt_extended import jwt_required
-from controller.security.CustomDecorators import (
-    AuthCheck, bad_token_check,
-    admin_check
+from models.queries import (
+    get_students_by_team_id,
+    get_assessment_task_by_course_id_and_role_id
 )
-
+from models.utility import (
+    email_students_feedback_is_ready_to_view
+)
 from models.assessment_task import (
     get_assessment_tasks_by_course_id,
     get_assessment_tasks_by_role_id,
@@ -30,21 +39,13 @@ from models.assessment_task import (
     toggle_published_status,
     toggle_notification_sent_to_true,
 )
-
 from models.completed_assessment import (
     get_completed_assessments_by_assessment_task_id
 )
-
-from models.utility import (
-    email_students_feedback_is_ready_to_view
+from controller.security.CustomDecorators import (
+    AuthCheck, bad_token_check,
+    admin_check
 )
-
-from models.queries import (
-    get_students_by_team_id,
-    get_assessment_task_by_course_id_and_role_id
-)
-# for constant-time string comparison
-import hmac
 
 # /assessment_task GET retrieves all assessment tasks
 # Supported individual filters:
@@ -151,7 +152,6 @@ def get_all_assessment_tasks():
         return create_bad_response(
             f"An error occurred retrieving all assessment tasks: {e}", "assessment_task", 400
         )
-
 
 
 # /assessment_task/<int:assessment_task_id> GET fetches one assessment task with the specified assessment_task_id
@@ -369,7 +369,7 @@ def copy_course_assessments():
         )
 
 
-@bp.route("/verify_team_password", methods = ['POST'])
+@bp.route("/verify_team_password", methods=["POST"])
 @jwt_required()
 @bad_token_check()
 @AuthCheck()
@@ -377,30 +377,31 @@ def verify_team_password():
     try:
         data = request.get_json()
 
-        if not data or 'password' not in data or 'assessment_task_id' not in data:
-            return create_bad_response ("Missing Information: password or assessment_task_id", "assessment_tasks", 400)
-        
-        assessment_task_id = data.get('assessment_task_id')
-        entered_password = data.get('password')
+        if not data or "password" not in data or "assessment_task_id" not in data:
+            raise MissingParameters("Password or Assessment task ID")
+        assessment_task_id = data.get("assessment_task_id")
+        entered_password = data.get("password")
         if not isinstance(entered_password, str):
-            return create_bad_response("Password must be a string.", "assessment_tasks", 400)
+            raise InvalidType("Password", "String", entered_password)
         assessment_task_instance = get_assessment_task(assessment_task_id)
         correct_password = assessment_task_instance.create_team_password
 
         if not correct_password:
-            return create_bad_response ("No team switch password set for this assessment task.", 
-                                        "assessment_tasks", 400)
+            raise TeamPasswordNotSet()
         if hmac.compare_digest(entered_password, correct_password):
-            return create_good_response({"message": "Password is correct."},
-                                         200, "assessment_tasks")
+            return create_good_response(
+                {"message": "Password is correct."}, HttpStatus.OK.value, "assessment_tasks"
+            )
         else:
-            return create_bad_response ("Incorrect password.",
-                                         "assessment_tasks", 400)
+            raise IncorrectTeamPassword()
+    except RubricAppError as e:
+        return create_bad_response(e.message, "assessment_tasks", e.http_status)
     except Exception:
+        logger.exception(f"verify_team_password failed: {e}")
         return create_bad_response(
             "Unexpected error verifying the team password.",
             "assessment_tasks",
-            500,
+            HttpStatus.INTERNAL_SERVER_ERROR.value,
         )
 
 
