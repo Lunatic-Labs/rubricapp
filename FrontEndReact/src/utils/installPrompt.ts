@@ -46,6 +46,14 @@ window.addEventListener('appinstalled', () => {
     notify();
 });
 
+// appinstalled isn't fully reliable across every browser -- it's had a
+// history of inconsistent, sometimes delayed or missing, behavior. Rather
+// than depend on it as the only way isRunningInstalled()'s result ever
+// gets re-checked, this listens directly to the actual signal that
+// function reads: the display-mode media query flipping, independent of
+// whether appinstalled happened to fire alongside it.
+window.matchMedia('(display-mode: standalone)').addEventListener('change', notify);
+
 /**
  * True once the page is running as an installed app -- either this
  * session's `appinstalled` event already fired, or (covers the case where
