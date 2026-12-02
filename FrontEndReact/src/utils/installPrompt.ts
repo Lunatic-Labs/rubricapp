@@ -85,11 +85,18 @@ export function canPromptInstall(): boolean {
 // instructions themselves ("look for this option; if it's not there, you
 // don't have it yet") avoids asserting support or non-support we can't
 // actually confirm either way.
+// 'android-webview' is fundamentally different from the others: it's not
+// "a different install path," it's "no install path is reachable from
+// here at all." A WebView is a bare rendering surface an app embeds
+// inside itself (e.g. an in-app browser opened from a link in another
+// app) -- it has no address bar and no browser menu of its own, so
+// there's no install icon or menu option to point anyone toward.
 export type ManualInstallPlatform =
     | 'ios'
     | 'macos-safari'
     | 'android-firefox'
     | 'windows-firefox'
+    | 'android-webview'
     | 'chromium'
     | 'unsupported';
 
@@ -123,12 +130,20 @@ export function getManualInstallPlatform(): ManualInstallPlatform {
     const isChromium = /chrome|chromium/i.test(ua) && !isIOSBrowserBuild;
     const isFirefox = /firefox/i.test(ua) && !isIOSBrowserBuild;
     const isSafari = /safari/i.test(ua) && !isChromium && !isIOSBrowserBuild;
+    // Android WebView self-identifies with a "; wv)" token in its user
+    // agent -- regular Chrome for Android never has this. Checked ahead of
+    // isChromium below, since a WebView's UA otherwise contains "Chrome"
+    // and would match that check first.
+    const isAndroidWebView = isAndroid && /;\s*wv\)/i.test(ua);
 
     if (isIOSDevice || isDesktopModeIPad) {
         return 'ios';
     }
     if (isMac && isSafari) {
         return 'macos-safari';
+    }
+    if (isAndroidWebView) {
+        return 'android-webview';
     }
     if (isAndroid && isFirefox) {
         return 'android-firefox';

@@ -107,6 +107,14 @@ function renderManualInstructions(platform: ManualInstallPlatform): ReactNode {
                     screen&quot;).
                 </Typography>
             );
+        case 'android-webview':
+            return (
+                <Typography>
+                    This page is open inside another app, which can&apos;t install
+                    SkillBuilder directly. Open this page in Chrome (or your regular
+                    browser app) to install it from there.
+                </Typography>
+            );
         case 'unsupported':
         default:
             return (
