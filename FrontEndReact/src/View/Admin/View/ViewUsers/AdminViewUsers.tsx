@@ -29,9 +29,6 @@ import { User } from '../../../../types/User';
 
 interface AdminViewUsersProps {
     navbar: any;
-    headerEndSlot?: React.ReactNode;
-    showUtc: boolean;
-    onToggleShowUtc: (checked: boolean) => void;
 }
 
 interface AdminViewUsersState {
@@ -178,9 +175,6 @@ class AdminViewUsers extends Component<AdminViewUsersProps, AdminViewUsersState>
                         onError={this.setErrorMessage}
                         onSuccess={this.setSuccessMessage}
                         refreshData={this.fetchData}
-                        headerEndSlot={this.props.headerEndSlot}
-                        showUtc={this.props.showUtc}
-                        onToggleShowUtc={this.props.onToggleShowUtc}
                     />
                 </Box>
             )

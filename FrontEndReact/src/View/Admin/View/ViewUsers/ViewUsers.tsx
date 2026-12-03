@@ -38,18 +38,16 @@ interface ViewUsersProps {
     onError: (message: string) => void;
     onSuccess: (message: string) => void;
     refreshData: () => void;
-    // Rendered on the same row as the Local time/UTC switch, to its left --
-    // lets a parent page (e.g. the SuperAdmin Users page) place something
-    // like the Install App button there instead of in the top navbar.
-    headerEndSlot?: React.ReactNode;
-    // Lifted up to AppState (see its own comment) so the page can render
-    // this same switch itself elsewhere (e.g. beside the title on mobile)
-    // without the two ever disagreeing about which one's the real state.
-    showUtc: boolean;
-    onToggleShowUtc: (checked: boolean) => void;
 }
 
-class ViewUsers extends Component<ViewUsersProps> {
+interface ViewUsersState {
+    showUtc: boolean;
+}
+
+class ViewUsers extends Component<ViewUsersProps, ViewUsersState> {
+  state: ViewUsersState = {
+    showUtc: false,
+  };
 
   /**
    * @method deleteUser - Deletes a user by their user ID.
@@ -153,7 +151,7 @@ class ViewUsers extends Component<ViewUsersProps> {
         minWidth: 200,
         flex: 1,
         // Sorting uses the raw ISO value; only the display is formatted.
-        valueFormatter: (value: string | null) => formatLastLogin(value, this.props.showUtc),
+        valueFormatter: (value: string | null) => formatLastLogin(value, this.state.showUtc),
       });
       columns.push({
         field: "view_action",
@@ -253,23 +251,18 @@ class ViewUsers extends Component<ViewUsersProps> {
     return (
       <Box>
         {navbar.props.isSuperAdmin &&
-          // Hidden on mobile -- the SuperAdmin Users page renders its own
-          // copy of this same switch (bound to the same lifted showUtc
-          // state/callback) directly beside the title there instead, so
-          // there's only ever one row on small screens, not two.
-          <Box sx={{ display: { xs: "none", sm: "flex" }, justifyContent: "flex-end", alignItems: "center", gap: 1.5 }}>
-            {this.props.headerEndSlot}
+          <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
             <FormControlLabel
               control={
                 <Switch
-                  checked={this.props.showUtc}
-                  onChange={(event) => this.props.onToggleShowUtc(event.target.checked)}
+                  checked={this.state.showUtc}
+                  onChange={(event) => this.setState({ showUtc: event.target.checked })}
                   // The test id goes on the input, which is what a click toggles.
                   // inputProps' type doesn't list data-* attributes, hence the cast.
                   inputProps={{ "aria-label": "Show login times in UTC", "data-testid": "login-time-utc-switch" } as React.InputHTMLAttributes<HTMLInputElement>}
                 />
               }
-              label={this.props.showUtc ? "UTC" : "Local time"}
+              label={this.state.showUtc ? "UTC" : "Local time"}
             />
           </Box>
         }
