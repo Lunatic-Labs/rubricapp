@@ -38,6 +38,10 @@ interface ViewUsersProps {
     onError: (message: string) => void;
     onSuccess: (message: string) => void;
     refreshData: () => void;
+    // Rendered on the same row as the Local time/UTC switch, to its left --
+    // lets a parent page (e.g. the SuperAdmin Users page) place something
+    // like the Install App button there instead of in the top navbar.
+    headerEndSlot?: React.ReactNode;
 }
 
 interface ViewUsersState {
@@ -251,7 +255,8 @@ class ViewUsers extends Component<ViewUsersProps, ViewUsersState> {
     return (
       <Box>
         {navbar.props.isSuperAdmin &&
-          <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+          <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 1.5 }}>
+            {this.props.headerEndSlot}
             <FormControlLabel
               control={
                 <Switch

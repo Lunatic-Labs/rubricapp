@@ -17,7 +17,6 @@ import Divider from '@mui/material/Divider';
 import Logout from '../Logout/Logout';
 import Logo from "./sbTextFixed.png";
 import Settings from '@mui/icons-material/Settings';
-import InstallAppButton from '../Components/InstallAppButton';
 
 // For further documentation look inside the README
 
@@ -80,10 +79,6 @@ export default function ButtonAppBar(props: ButtonAppBarProps) {
             alt="SkillBuilder logo"
             src={Logo}
           />
-          {/* Default placement -- revisit once the install flow has been
-              checked on real devices; this just needs to live somewhere
-              visible on every page for now. */}
-          <InstallAppButton />
           <Box component="div" sx={{ paddingLeft:{xs:"2rem"},display: 'flex', justifyContent:'space-between',alignItems:'center'}}>
             <Typography variant='h5' sx={{
                 color:"var(--navbar-text)",

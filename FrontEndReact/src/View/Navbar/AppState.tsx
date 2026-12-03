@@ -21,6 +21,7 @@ import AdminAddAssessmentTask from '../Admin/Add/AddTask/AdminAddAssessmentTask'
 import ButtonAppBar from './Navbar';
 import { Box, Typography } from '@mui/material';
 import BackButtonResource from '../Components/BackButtonResource';
+import InstallAppButton from '../Components/InstallAppButton';
 import StudentConfirmCurrentTeam from '../Student/View/ConfirmCurrentTeam/StudentConfirmCurrentTeam';
 import StudentViewAssessmentTaskInstructions from '../Student/View/AssessmentTask/StudentViewAssessmentTaskInstructions'
 import SelectTeam from '../Student/View/SelectTeam/SelectTeam';
@@ -875,7 +876,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                 */}
 
                 {this.state.activeTab==="SuperAdminUsers" &&
-                    <Box className="page-spacing" sx={{ pb: { xs: '84px', sm: 0 } }}>
+                    <Box className="page-spacing" sx={{ pt: { xs: 0.5, sm: undefined }, pb: { xs: '68px', sm: 0 } }}>
                         <Box sx={{
                             display: 'flex',
                             flexDirection: { xs: 'column', sm: 'row' },
@@ -896,7 +897,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                             <Box sx={{
                                 display: 'flex',
                                 flexWrap: 'wrap',
-                                gap: { xs: 1, sm: 2.5 },
+                                gap: { xs: 0.75, sm: 2.5 },
                                 position: { xs: 'fixed', sm: 'static' },
                                 bottom: { xs: 0, sm: 'auto' },
                                 left: { xs: 0, sm: 'auto' },
@@ -905,12 +906,12 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                 bgcolor: { xs: 'background.paper', sm: 'transparent' },
                                 boxShadow: { xs: '0 -2px 8px rgba(0,0,0,0.12)', sm: 'none' },
                                 borderTop: { xs: '1px solid rgba(0,0,0,0.08)', sm: 'none' },
-                                p: { xs: 1.5, sm: 0 },
+                                p: { xs: 1, sm: 0 },
                             }}>
                                 <Button
                                     className="primary-color"
                                     variant='contained'
-                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
+                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
                                     onClick={() => {
                                         this.setState({
                                             activeTab: "AddUser",
@@ -924,7 +925,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                 <Button
                                     className="primary-color"
                                     variant='contained'
-                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
+                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
                                     onClick={() => {
                                         this.setState({
                                             isManageAdminAccessOpen: true,
@@ -936,7 +937,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                 <Button
                                     className="primary-color"
                                     variant='contained'
-                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
+                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
                                     onClick={() => {
                                         this.setState({
                                             isResetDemoAdminDialogOpen:true,
@@ -948,7 +949,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                 <Button
                                     className="primary-color"
                                     variant='contained'
-                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
+                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
                                     onClick={() => {
                                         this.setState({
                                             activeTab: "ViewNotification",
@@ -964,6 +965,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                         <AdminViewUsers
                             ref={this.adminViewUsersRef}
                             navbar={this}
+                            headerEndSlot={<InstallAppButton />}
                         />
                         <ManageAdminsAccessDialog
                             open={this.state.isManageAdminAccessOpen}
