@@ -882,7 +882,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                 */}
 
                 {this.state.activeTab==="SuperAdminUsers" &&
-                    <Box className="page-spacing" sx={{ pt: { xs: 0.5, sm: undefined }, pb: { xs: '84px', sm: 0 } }}>
+                    <Box className="page-spacing" sx={{ pt: { xs: 0.5, sm: undefined }, pb: { xs: '68px', sm: 0 } }}>
                         <Box sx={{
                             display: 'flex',
                             flexDirection: { xs: 'column', sm: 'row' },
@@ -914,25 +914,25 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                     <InstallAppButton size="small" iconOnly />
                                 </Box>
                             </Box>
-                            {/* On mobile this bar is pinned near the bottom of the
-                                viewport, like a native app's bottom toolbar (e.g.
+                            {/* On mobile this bar is pinned flush to the bottom of
+                                the viewport, like a native app's bottom toolbar (e.g.
                                 Chrome's own tab-bar) -- it never scrolls away, and
                                 the page content above gets matching bottom padding
                                 (pb on page-spacing, above) so the last list item is
-                                never hidden behind it. Raised slightly off the exact
-                                screen edge (bottom, not 0) so it doesn't sit flush
-                                against the browser's own bottom chrome. The shadow
-                                is the header's own default elevation (MUI's
-                                shadows[4]) with every y-offset's sign flipped, so it
-                                casts upward onto the content instead of downward --
-                                same shadow, mirrored. Unchanged on desktop, where it
-                                still renders inline next to the title. */}
+                                never hidden behind it. Flush against the edge (not
+                                raised) so there's no gap showing the page background
+                                through underneath it. The shadow is the header's own
+                                default elevation (MUI's shadows[4]) with every
+                                y-offset's sign flipped, so it casts upward onto the
+                                content instead of downward -- same shadow, mirrored.
+                                Unchanged on desktop, where it still renders inline
+                                next to the title. */}
                             <Box sx={{
                                 display: 'flex',
                                 flexWrap: 'wrap',
                                 gap: { xs: 0.75, sm: 2.5 },
                                 position: { xs: 'fixed', sm: 'static' },
-                                bottom: { xs: '14px', sm: 'auto' },
+                                bottom: { xs: 0, sm: 'auto' },
                                 left: { xs: 0, sm: 'auto' },
                                 right: { xs: 0, sm: 'auto' },
                                 zIndex: { xs: 1100, sm: 'auto' },
