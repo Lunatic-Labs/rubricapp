@@ -128,9 +128,14 @@ function renderManualInstructions(platform: ManualInstallPlatform): ReactNode {
 
 interface InstallAppButtonProps {
     size?: 'small' | 'medium';
+    // Renders just the icon, in a compact square button, with "Install App"
+    // as a small caption underneath instead of inside the button -- for
+    // tight spots (e.g. sharing a row with the title on mobile) where the
+    // full-width text button doesn't fit well.
+    iconOnly?: boolean;
 }
 
-function InstallAppButton({ size = 'medium' }: InstallAppButtonProps) {
+function InstallAppButton({ size = 'medium', iconOnly = false }: InstallAppButtonProps) {
     const canPrompt = useSyncExternalStore(subscribe, getCanPromptSnapshot);
     const installed = useSyncExternalStore(subscribe, getInstalledSnapshot);
     const [manualDialogOpen, setManualDialogOpen] = useState(false);
@@ -151,18 +156,40 @@ function InstallAppButton({ size = 'medium' }: InstallAppButtonProps) {
 
     const platform = getManualInstallPlatform();
 
+    const button = iconOnly ? (
+        <Button
+            variant="contained"
+            className="primary-color"
+            size={size}
+            onClick={handleClick}
+            data-testid="install-app-button"
+            sx={{ minWidth: 0, width: 36, height: 36, p: 0 }}
+        >
+            <GetAppIcon fontSize="small" />
+        </Button>
+    ) : (
+        <Button
+            variant="contained"
+            className="primary-color"
+            size={size}
+            startIcon={<GetAppIcon />}
+            onClick={handleClick}
+            data-testid="install-app-button"
+        >
+            Install App
+        </Button>
+    );
+
     return (
         <>
-            <Button
-                variant="contained"
-                className="primary-color"
-                size={size}
-                startIcon={<GetAppIcon />}
-                onClick={handleClick}
-                data-testid="install-app-button"
-            >
-                Install App
-            </Button>
+            {iconOnly ? (
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.25 }}>
+                    {button}
+                    <Typography variant="caption" sx={{ fontSize: '0.65rem', lineHeight: 1 }}>
+                        Install App
+                    </Typography>
+                </Box>
+            ) : button}
             <Dialog
                 maxWidth="xs"
                 fullWidth

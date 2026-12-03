@@ -882,7 +882,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                 */}
 
                 {this.state.activeTab==="SuperAdminUsers" &&
-                    <Box className="page-spacing" sx={{ pt: { xs: 0.5, sm: undefined }, pb: { xs: '68px', sm: 0 } }}>
+                    <Box className="page-spacing" sx={{ pt: { xs: 0.5, sm: undefined }, pb: { xs: '84px', sm: 0 } }}>
                         <Box sx={{
                             display: 'flex',
                             flexDirection: { xs: 'column', sm: 'row' },
@@ -890,18 +890,16 @@ class AppState extends Component<AppStateProps, AppStateState> {
                             alignItems: { xs: 'stretch', sm: 'center' },
                             gap: { xs: 1.5, sm: 2 },
                         }}>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                                 <Typography data-testid="super-admin-title" sx={{fontWeight:'700'}} variant="h5">
                                     Users
                                 </Typography>
-                                {/* Install App + Local time, on this same row as the
-                                    title -- only on mobile. ViewUsers renders its own
-                                    copy of both at sm+ instead (hidden here there),
-                                    and this Switch is bound to the same lifted
-                                    showUtc state/callback as that one, so they can
-                                    never disagree about which is the real value. */}
-                                <Box sx={{ display: { xs: 'flex', sm: 'none' }, alignItems: 'center', gap: 1 }}>
-                                    <InstallAppButton size="small" />
+                                {/* Local time above Install App, stacked, right-aligned --
+                                    only on mobile. ViewUsers renders its own copy of both
+                                    at sm+ instead (hidden there on mobile), and this
+                                    Switch is bound to the same lifted showUtc state/
+                                    callback as that one, so they can never disagree. */}
+                                <Box sx={{ display: { xs: 'flex', sm: 'none' }, flexDirection: 'column', alignItems: 'flex-end', gap: 0.5 }}>
                                     <FormControlLabel
                                         control={
                                             <Switch
@@ -913,27 +911,36 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                         label={this.state.showUtc ? "UTC" : "Local time"}
                                         sx={{ mr: 0 }}
                                     />
+                                    <InstallAppButton size="small" iconOnly />
                                 </Box>
                             </Box>
-                            {/* On mobile this bar is pinned to the bottom of the
+                            {/* On mobile this bar is pinned near the bottom of the
                                 viewport, like a native app's bottom toolbar (e.g.
                                 Chrome's own tab-bar) -- it never scrolls away, and
                                 the page content above gets matching bottom padding
                                 (pb on page-spacing, above) so the last list item is
-                                never hidden behind it. Unchanged on desktop, where
-                                it still renders inline next to the title. */}
+                                never hidden behind it. Raised slightly off the exact
+                                screen edge (bottom, not 0) so it doesn't sit flush
+                                against the browser's own bottom chrome. The shadow
+                                is the header's own default elevation (MUI's
+                                shadows[4]) with every y-offset's sign flipped, so it
+                                casts upward onto the content instead of downward --
+                                same shadow, mirrored. Unchanged on desktop, where it
+                                still renders inline next to the title. */}
                             <Box sx={{
                                 display: 'flex',
                                 flexWrap: 'wrap',
                                 gap: { xs: 0.75, sm: 2.5 },
                                 position: { xs: 'fixed', sm: 'static' },
-                                bottom: { xs: 0, sm: 'auto' },
+                                bottom: { xs: '14px', sm: 'auto' },
                                 left: { xs: 0, sm: 'auto' },
                                 right: { xs: 0, sm: 'auto' },
                                 zIndex: { xs: 1100, sm: 'auto' },
                                 bgcolor: { xs: 'background.paper', sm: 'transparent' },
-                                boxShadow: { xs: '0 -2px 8px rgba(0,0,0,0.12)', sm: 'none' },
-                                borderTop: { xs: '1px solid rgba(0,0,0,0.08)', sm: 'none' },
+                                boxShadow: {
+                                    xs: '0px -2px 4px -1px rgba(0,0,0,0.2), 0px -4px 5px 0px rgba(0,0,0,0.14), 0px -1px 10px 0px rgba(0,0,0,0.12)',
+                                    sm: 'none',
+                                },
                                 p: { xs: 1, sm: 0 },
                             }}>
                                 <Button
