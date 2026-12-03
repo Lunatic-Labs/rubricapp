@@ -876,63 +876,75 @@ class AppState extends Component<AppStateProps, AppStateState> {
 
                 {this.state.activeTab==="SuperAdminUsers" &&
                     <Box className="page-spacing">
-                        <div className="d-flex justify-content-between align-items-center">
-                            <Typography data-testid="super-admin-title" sx={{fontWeight:'700'}} variant="h5"> 
+                        <Box sx={{
+                            display: 'flex',
+                            flexDirection: { xs: 'column', sm: 'row' },
+                            justifyContent: 'space-between',
+                            alignItems: { xs: 'stretch', sm: 'center' },
+                            gap: { xs: 1.5, sm: 2 },
+                        }}>
+                            <Typography data-testid="super-admin-title" sx={{fontWeight:'700'}} variant="h5">
                                 Users
                             </Typography>
-                            <Box>
-                                <div style={{display:"flex", gap:"20px"}}>
-                                    <Button
-                                        className="primary-color"
-                                        variant='contained'
-                                        onClick={() => {
-                                            this.setState({
-                                                activeTab: "AddUser",
-                                                user: null,
-                                                addUser: true
-                                            });
-                                        }}
-                                    >
-                                        Add User
-                                    </Button>
-                                    <Button 
-                                        className="primary-color"
-                                        variant='contained'
-                                        onClick={() => {
-                                            this.setState({
-                                                isManageAdminAccessOpen: true,
-                                            });
-                                        }}
-                                    >
-                                        Manage Admins
-                                    </Button>
-                                    <Button 
-                                        className="primary-color"
-                                        variant='contained'
-                                        onClick={() => {
-                                            this.setState({
-                                                isResetDemoAdminDialogOpen:true,
-                                            });
-                                        }}
-                                    >
-                                        Reset Demo Users
-                                    </Button>
-                                    <Button 
-                                        className="primary-color"
-                                        variant='contained'
-                                        onClick={() => {
-                                            this.setState({
-                                                activeTab: "ViewNotification",
-                                                user: null,
-                                                addUser: true
-                                            });
-                                        }}
-                                    >
-                                        View Notifications
-                                    </Button>
-                                </div>
+                            <Box sx={{
+                                display: 'flex',
+                                flexWrap: 'wrap',
+                                gap: { xs: 1, sm: 2.5 },
+                            }}>
+                                <Button
+                                    className="primary-color"
+                                    variant='contained'
+                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
+                                    onClick={() => {
+                                        this.setState({
+                                            activeTab: "AddUser",
+                                            user: null,
+                                            addUser: true
+                                        });
+                                    }}
+                                >
+                                    Add User
+                                </Button>
+                                <Button
+                                    className="primary-color"
+                                    variant='contained'
+                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
+                                    onClick={() => {
+                                        this.setState({
+                                            isManageAdminAccessOpen: true,
+                                        });
+                                    }}
+                                >
+                                    Manage Admins
+                                </Button>
+                                <Button
+                                    className="primary-color"
+                                    variant='contained'
+                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
+                                    onClick={() => {
+                                        this.setState({
+                                            isResetDemoAdminDialogOpen:true,
+                                        });
+                                    }}
+                                >
+                                    Reset Demo Users
+                                </Button>
+                                <Button
+                                    className="primary-color"
+                                    variant='contained'
+                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
+                                    onClick={() => {
+                                        this.setState({
+                                            activeTab: "ViewNotification",
+                                            user: null,
+                                            addUser: true
+                                        });
+                                    }}
+                                >
+                                    View Notifications
+                                </Button>
                             </Box>
-                        </div>
+                        </Box>
                         <AdminViewUsers
                             ref={this.adminViewUsersRef}
                             navbar={this}
