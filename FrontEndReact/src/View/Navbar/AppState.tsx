@@ -19,7 +19,7 @@ import TeamDashboard from '../Admin/View/ViewDashboard/TeamDashboard';
 import AdminAddTeam from '../Admin/Add/AddTeam/AdminAddTeam';
 import AdminAddAssessmentTask from '../Admin/Add/AddTask/AdminAddAssessmentTask';
 import ButtonAppBar from './Navbar';
-import { Box, Typography } from '@mui/material';
+import { Box, Typography, FormControlLabel, Switch } from '@mui/material';
 import BackButtonResource from '../Components/BackButtonResource';
 import InstallAppButton from '../Components/InstallAppButton';
 import StudentConfirmCurrentTeam from '../Student/View/ConfirmCurrentTeam/StudentConfirmCurrentTeam';
@@ -110,6 +110,11 @@ interface AppStateState {
     addUser: boolean | null;
     isManageAdminAccessOpen: boolean;
     isResetDemoAdminDialogOpen:boolean;
+    // Lifted up from ViewUsers so the SuperAdmin Users page can render this
+    // switch itself (on the same row as the title, on mobile) instead of
+    // only wherever ViewUsers happens to render it -- a ref can't be used
+    // for this, since AppState needs to re-render when it changes.
+    showUtc: boolean;
     course: CourseType | null;
     addCourse: boolean | null;
     assessmentTask: AssessmentTaskType | null;
@@ -196,6 +201,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
 
             isManageAdminAccessOpen:false,
             isResetDemoAdminDialogOpen:false,
+            showUtc: false,
 
             user: null,
             addUser: null,
@@ -884,9 +890,31 @@ class AppState extends Component<AppStateProps, AppStateState> {
                             alignItems: { xs: 'stretch', sm: 'center' },
                             gap: { xs: 1.5, sm: 2 },
                         }}>
-                            <Typography data-testid="super-admin-title" sx={{fontWeight:'700'}} variant="h5">
-                                Users
-                            </Typography>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <Typography data-testid="super-admin-title" sx={{fontWeight:'700'}} variant="h5">
+                                    Users
+                                </Typography>
+                                {/* Install App + Local time, on this same row as the
+                                    title -- only on mobile. ViewUsers renders its own
+                                    copy of both at sm+ instead (hidden here there),
+                                    and this Switch is bound to the same lifted
+                                    showUtc state/callback as that one, so they can
+                                    never disagree about which is the real value. */}
+                                <Box sx={{ display: { xs: 'flex', sm: 'none' }, alignItems: 'center', gap: 1 }}>
+                                    <InstallAppButton size="small" />
+                                    <FormControlLabel
+                                        control={
+                                            <Switch
+                                                checked={this.state.showUtc}
+                                                onChange={(event) => this.setState({ showUtc: event.target.checked })}
+                                                inputProps={{ "aria-label": "Show login times in UTC", "data-testid": "login-time-utc-switch-mobile" } as React.InputHTMLAttributes<HTMLInputElement>}
+                                            />
+                                        }
+                                        label={this.state.showUtc ? "UTC" : "Local time"}
+                                        sx={{ mr: 0 }}
+                                    />
+                                </Box>
+                            </Box>
                             {/* On mobile this bar is pinned to the bottom of the
                                 viewport, like a native app's bottom toolbar (e.g.
                                 Chrome's own tab-bar) -- it never scrolls away, and
@@ -966,6 +994,8 @@ class AppState extends Component<AppStateProps, AppStateState> {
                             ref={this.adminViewUsersRef}
                             navbar={this}
                             headerEndSlot={<InstallAppButton />}
+                            showUtc={this.state.showUtc}
+                            onToggleShowUtc={(checked) => this.setState({ showUtc: checked })}
                         />
                         <ManageAdminsAccessDialog
                             open={this.state.isManageAdminAccessOpen}
@@ -1026,6 +1056,11 @@ class AppState extends Component<AppStateProps, AppStateState> {
 
                         <AdminViewUsers
                             navbar={this}
+                            // isSuperAdmin is false on this tab, so ViewUsers never
+                            // renders the Local time switch these drive -- passed
+                            // through only because the props are required.
+                            showUtc={false}
+                            onToggleShowUtc={() => {}}
                         />
                     </Box>
                 }
