@@ -7,6 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from enums.roles import Roles
 from errors.not_found import AssessmentTaskNotFound
 from models.checkin import delete_checkins_over_team_count, delete_latest_checkins_over_team_size
+from errors.validation import InvalidMaxTeamSize, InvalidNumberOfTeams
 
 """
 Something to consider may be the due_date as the default
@@ -17,20 +18,6 @@ the assessment task was created at.
 class InvalidAssessmentTaskID(Exception):
     def __init__(self, id):
         self.message = f"Invalid Assessment Task ID: {id}."
-
-    def __str__(self):
-        return self.message
-
-class InvalidNumberOfTeams(Exception):
-    def __init__(self):
-        self.message = "Number of teams must be a greater than 0."
-
-    def __str__(self):
-        return self.message
-
-class InvalidMaxTeamSize(Exception):
-    def __init__(self):
-        self.message = "Number of people on a team must be greater than 0."
 
     def __str__(self):
         return self.message
@@ -59,7 +46,7 @@ def get_assessment_tasks():
 
 @error_log
 def get_assessment_tasks_by_course_id(course_id):
-    return AssessmentTask.query.filter_by(course_id=course_id).all() # query completed assesment tasks
+    return AssessmentTask.query.filter_by(course_id=course_id).all()
 
 @error_log
 def get_assessment_tasks_by_role_id(role_id):

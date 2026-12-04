@@ -337,10 +337,17 @@ def toggle_published_status_route():
 @admin_check()
 def copy_course_assessments():
     try:
-        source_course_id = request.args.get('source_course_id')
-        destination_course_id = request.args.get('destination_course_id')
+        source_course_id = request.args.get("source_course_id")
+        destination_course_id = request.args.get("destination_course_id")
 
-        missing = [ param_name for param_name, param_val in (("Source Course ID", source_course_id),("Destination Course ID", destination_course_id)) if param_val is None]
+        missing = [
+            param_name
+            for param_name, param_val in (
+                ("Source Course ID", source_course_id),
+                ("Destination Course ID", destination_course_id),
+            )
+            if param_val is None
+        ]
         if missing:
             raise MissingParameters(",".join(missing))
 
@@ -348,8 +355,7 @@ def copy_course_assessments():
 
         get_course(destination_course_id)  # Trigger an error if not exists.
 
-        source_assessment_tasks = get_assessment_tasks_by_course_id(
-            source_course_id)
+        source_assessment_tasks = get_assessment_tasks_by_course_id(source_course_id)
 
         source_assessment_tasks_json = assessment_tasks_schema.dump(
             source_assessment_tasks

@@ -44,3 +44,34 @@ class InvalidType(RubricAppError):
             f"Expected {feild} to be of type {type_expected}, got {type(received).__name__}.",
             HttpStatus.BAD_REQUEST,
         )
+        
+
+class InvalidNumberOfTeams(RubricAppError):
+    """
+    Raised when the number of teams is not a whole number above zero (400).
+
+    The client always sees "Number of teams must be greater than 0."; the
+    rejected value is never put in the message.
+    """
+
+    def __init__(self):
+        """Takes no arguments."""
+        super().__init__(
+            "Number of teams must be greater than 0.", HttpStatus.BAD_REQUEST
+        )
+
+
+class InvalidMaxTeamSize(RubricAppError):
+    """
+    Raised when the maximum team size is not a whole number above zero (400).
+
+    The client always sees "Number of people on a team must be greater than 0.";
+    the rejected value is never put in the message.
+    """
+
+    def __init__(self):
+        """Takes no arguments."""
+        super().__init__(
+            "Number of people on a team must be greater than 0.",
+            HttpStatus.BAD_REQUEST,
+        )

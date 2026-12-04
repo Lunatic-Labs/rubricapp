@@ -1,8 +1,9 @@
 from core import db
-from models.schemas import Course
 from models.user import User
-from models.user_course import UserCourse
+from models.schemas import Course
 from models.utility import error_log
+from models.user_course import UserCourse
+from errors.not_found import CourseNotFound
 
 class InvalidCourseID(Exception):
     def __init__(self, id):
@@ -21,7 +22,7 @@ def get_courses():
 def get_course(course_id):
     course = Course.query.filter_by(course_id=course_id).first()
     if course is None:
-        raise InvalidCourseID(course_id)
+        raise CourseNotFound(course_id)
     return course
 
 
