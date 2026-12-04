@@ -99,9 +99,15 @@ export function canPromptInstall(): boolean {
 // inside itself (e.g. an in-app browser opened from a link in another
 // app) -- it has no address bar and no browser menu of its own, so
 // there's no install icon or menu option to point anyone toward.
+// 'macos-safari-old' is Mac Safari that fails the Sonoma+Safari-17 check
+// below -- a distinct case from 'unsupported', since it's wrong to tell
+// someone already running Safari to "try Safari" (the generic
+// 'unsupported' message's advice). They get a message naming the actual
+// macOS requirement and suggesting Chrome/Edge instead.
 export type ManualInstallPlatform =
     | 'ios'
     | 'macos-safari'
+    | 'macos-safari-old'
     | 'android-firefox'
     | 'windows-firefox'
     | 'android-webview'
@@ -145,19 +151,27 @@ export function getManualInstallPlatform(): ManualInstallPlatform {
     const isAndroidWebView = isAndroid && /;\s*wv\)/i.test(ua);
     // Unlike Firefox's version rollout (deliberately not parsed -- see
     // 'windows-firefox' above), Safari's "Version/X" token is reliable:
-    // Apple ties it tightly to macOS releases. "Add to Dock" only exists
-    // from Safari 17 onward, so an older Mac Safari falls through to
-    // 'unsupported' below instead, which is the honest answer for it --
-    // there's no older manual install path to describe either.
+    // Apple ties it tightly to macOS releases. But Safari 17 itself isn't
+    // sufficient on its own -- Apple backports Safari updates to the
+    // previous couple of macOS releases, so Safari 17 can run on Monterey
+    // or Ventura too. "Add to Dock" specifically needs macOS Sonoma (14)
+    // or later, so both the Safari version AND the macOS version (the
+    // "Mac OS X 14_1"-style token, also reliable for real Mac hardware)
+    // have to clear their own bar.
     const safariVersionMatch = ua.match(/version\/(\d+)/i);
     const safariVersion = safariVersionMatch?.[1] ? parseInt(safariVersionMatch[1], 10) : 0;
-    const supportsAddToDock = safariVersion >= 17;
+    const macosVersionMatch = ua.match(/mac os x (\d+)[_.]/i);
+    const macosVersion = macosVersionMatch?.[1] ? parseInt(macosVersionMatch[1], 10) : 0;
+    const supportsAddToDock = safariVersion >= 17 && macosVersion >= 14;
 
     if (isIOSDevice || isDesktopModeIPad) {
         return 'ios';
     }
     if (isMac && isSafari && supportsAddToDock) {
         return 'macos-safari';
+    }
+    if (isMac && isSafari) {
+        return 'macos-safari-old';
     }
     if (isAndroidWebView) {
         return 'android-webview';

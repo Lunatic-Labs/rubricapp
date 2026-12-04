@@ -66,6 +66,15 @@ function renderManualInstructions(platform: ManualInstallPlatform): ReactNode {
                     </Typography>
                 </Box>
             );
+        case 'macos-safari-old':
+            return (
+                <Typography>
+                    Adding SkillBuilder to your Dock needs macOS Sonoma (14) or
+                    later. Your Mac is running an older version, so this option
+                    isn&apos;t available yet &mdash; try Chrome or Edge instead,
+                    or update macOS to use this feature.
+                </Typography>
+            );
         case 'android-firefox':
             return (
                 <Box>
