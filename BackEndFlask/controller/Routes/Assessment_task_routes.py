@@ -318,12 +318,15 @@ def toggle_published_status_route():
 
         return create_good_response(
             assessment_task_schema.dump(get_assessment_task(assessmentTaskId)),
-            201,
+            HttpStatus.OK.value,
             "assessment_tasks"
         )
     except Exception as e:
+        logger.exception(f"/assessment_task_toggle_publish failed: {e}")
         return create_bad_response(
-            f"An error occurred toggling the published status for assessment {e}", "assessment_tasks", 400
+            "Unexpected error copying assessments from one course to another.",
+            "assessment_tasks",
+            HttpStatus.INTERNAL_SERVER_ERROR.value,
         )
 
 
@@ -374,7 +377,7 @@ def copy_course_assessments():
     except RubricAppError as e:
         return create_bad_response(e.message, "assessment_tasks", e.http_status)
     except Exception as e:
-        logger.exception(f"copy_course_assessments failed: {e}")
+        logger.exception(f"/copy_course_assessments failed: {e}")
         return create_bad_response(
             "Unexpected error copying assessments from one course to another.",
             "assessment_tasks",
@@ -409,7 +412,7 @@ def verify_team_password():
     except RubricAppError as e:
         return create_bad_response(e.message, "assessment_tasks", e.http_status)
     except Exception as e:
-        logger.exception(f"verify_team_password failed: {e}")
+        logger.exception(f"/verify_team_password failed: {e}")
         return create_bad_response(
             "Unexpected error verifying the team password.",
             "assessment_tasks",
