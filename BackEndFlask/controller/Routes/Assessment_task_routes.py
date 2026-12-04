@@ -338,10 +338,13 @@ def toggle_published_status_route():
 def copy_course_assessments():
     try:
         source_course_id = request.args.get('source_course_id')
+        destination_course_id = request.args.get('destination_course_id')
+
+        missing = [ param_name for param_name, param_val in (("Source Course ID", source_course_id),("Destination Course ID", destination_course_id)) if param_val is None]
+        if missing:
+            raise MissingParameters(",".join(missing))
 
         get_course(source_course_id)  # Trigger an error if not exists.
-
-        destination_course_id = request.args.get('destination_course_id')
 
         get_course(destination_course_id)  # Trigger an error if not exists.
 
@@ -359,13 +362,17 @@ def copy_course_assessments():
 
         return create_good_response(
             assessment_task_schema.dump(source_assessment_tasks),
-            201,
+            HttpStatus.CREATED.value,
             "assessment_tasks",
         )
-
+    except RubricAppError as e:
+        return create_bad_response(e.message, "assessment_tasks", e.http_status)
     except Exception as e:
+        logger.exception(f"copy_course_assessments failed: {e}")
         return create_bad_response(
-            f"An error occurred copying course assessments {e}", "assessment_tasks", 400
+            "Unexpected error copying assessments from one course to another.",
+            "assessment_tasks",
+            HttpStatus.INTERNAL_SERVER_ERROR.value,
         )
 
 
