@@ -83,11 +83,11 @@ export default function ButtonAppBar(props: ButtonAppBarProps) {
           {/* Mobile keeps it here, next to the logo; desktop moves it into
               the right-hand group below, beside the account name, instead. */}
           <Box sx={{ display: { xs: 'block', sm: 'none' } }}>
-            <InstallAppButton />
+            <InstallAppButton size="small" />
           </Box>
           <Box component="div" sx={{ paddingLeft:{xs:"2rem"},display: 'flex', justifyContent:'space-between',alignItems:'center', gap: 2 }}>
             <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-              <InstallAppButton />
+              <InstallAppButton size="small" />
             </Box>
             <Typography variant='h5' sx={{
                 color:"var(--navbar-text)",

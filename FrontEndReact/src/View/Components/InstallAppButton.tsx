@@ -126,7 +126,11 @@ function renderManualInstructions(platform: ManualInstallPlatform): ReactNode {
     }
 }
 
-function InstallAppButton() {
+interface InstallAppButtonProps {
+    size?: 'small' | 'medium';
+}
+
+function InstallAppButton({ size = 'medium' }: InstallAppButtonProps) {
     const canPrompt = useSyncExternalStore(subscribe, getCanPromptSnapshot);
     const installed = useSyncExternalStore(subscribe, getInstalledSnapshot);
     const [manualDialogOpen, setManualDialogOpen] = useState(false);
@@ -152,6 +156,7 @@ function InstallAppButton() {
             <Button
                 variant="contained"
                 className="primary-color"
+                size={size}
                 startIcon={<GetAppIcon />}
                 onClick={handleClick}
                 data-testid="install-app-button"
