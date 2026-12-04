@@ -80,15 +80,22 @@ export default function ButtonAppBar(props: ButtonAppBarProps) {
             alt="SkillBuilder logo"
             src={Logo}
           />
-          <InstallAppButton />
-          <Box component="div" sx={{ paddingLeft:{xs:"2rem"},display: 'flex', justifyContent:'space-between',alignItems:'center'}}>
+          {/* Mobile keeps it here, next to the logo; desktop moves it into
+              the right-hand group below, beside the account name, instead. */}
+          <Box sx={{ display: { xs: 'block', sm: 'none' } }}>
+            <InstallAppButton />
+          </Box>
+          <Box component="div" sx={{ paddingLeft:{xs:"2rem"},display: 'flex', justifyContent:'space-between',alignItems:'center', gap: 2 }}>
+            <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
+              <InstallAppButton />
+            </Box>
             <Typography variant='h5' sx={{
                 color:"var(--navbar-text)",
                 fontFamily: "Roboto",
                 fontSize: {xs:"12px",md:"14px"},
                 fontStyle: "normal",
                 fontWeight: "400 !important",
-                lineHeight:"150%" 
+                lineHeight:"150%"
                 }} >
                 {props.userName}
             </Typography>
