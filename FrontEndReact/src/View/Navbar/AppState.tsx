@@ -109,6 +109,10 @@ interface AppStateState {
     addUser: boolean | null;
     isManageAdminAccessOpen: boolean;
     isResetDemoAdminDialogOpen:boolean;
+    // Measured (not guessed) height of the SuperAdmin Users page's fixed
+    // mobile bottom bar -- see bottomBarRefCallback. Starts at a reasonable
+    // guess so there's no visible jump before the first real measurement.
+    bottomBarHeight: number;
     course: CourseType | null;
     addCourse: boolean | null;
     assessmentTask: AssessmentTaskType | null;
@@ -179,6 +183,28 @@ class AppState extends Component<AppStateProps, AppStateState> {
 
     private adminViewUsersRef = createRef<AdminViewUsers>();
 
+    // A callback ref, not createRef: the bottom bar only exists while
+    // activeTab==="SuperAdminUsers", so a plain ref set up once in
+    // componentDidMount could miss it entirely (e.g. a non-SuperAdmin who
+    // starts on a different tab) or go stale across tab switches. This
+    // starts/stops observing exactly when the node mounts/unmounts instead.
+    private bottomBarResizeObserver: ResizeObserver | null = null;
+
+    private bottomBarRefCallback = (node: HTMLDivElement | null) => {
+        this.bottomBarResizeObserver?.disconnect();
+        this.bottomBarResizeObserver = null;
+
+        if (node) {
+            this.bottomBarResizeObserver = new ResizeObserver((entries) => {
+                const entry = entries[0];
+                if (entry) {
+                    this.setState({ bottomBarHeight: Math.ceil(entry.contentRect.height) });
+                }
+            });
+            this.bottomBarResizeObserver.observe(node);
+        }
+    };
+
     constructor(props: AppStateProps) {
         super(props);
         
@@ -195,6 +221,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
 
             isManageAdminAccessOpen:false,
             isResetDemoAdminDialogOpen:false,
+            bottomBarHeight: 84,
 
             user: null,
             addUser: null,
@@ -856,6 +883,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
 
     componentWillUnmount() {
         this.screenHistory.stop();
+        this.bottomBarResizeObserver?.disconnect();
     }
 
     render() {
@@ -875,7 +903,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                 */}
 
                 {this.state.activeTab==="SuperAdminUsers" &&
-                    <Box className="page-spacing" sx={{ pt: { xs: 0.5, sm: undefined }, pb: { xs: '68px', sm: 0 } }}>
+                    <Box className="page-spacing" sx={{ pt: { xs: 0.5, sm: undefined }, pb: { xs: `${this.state.bottomBarHeight + 16}px`, sm: 0 } }}>
                         <Box sx={{
                             display: 'flex',
                             flexDirection: { xs: 'column', sm: 'row' },
@@ -898,10 +926,26 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                 y-offset's sign flipped, so it casts upward onto the
                                 content instead of downward -- same shadow, mirrored.
                                 Unchanged on desktop, where it still renders inline
-                                next to the title. */}
-                            <Box sx={{
-                                display: 'flex',
-                                flexWrap: 'wrap',
+                                next to the title. A fixed flex-basis
+                                (flex: '1 1 0' + minWidth: 0) let all four
+                                share one row by shrinking indefinitely,
+                                which never actually triggers a wrap --
+                                at 320px that's ~70px per button, too
+                                narrow for "View Notifications" and the
+                                text overflowed its own button. A real
+                                2-column grid at xs guarantees exactly 2
+                                per row instead, and ref measures its
+                                actual rendered height (bottomBarHeight,
+                                used for the page's pb above) instead of
+                                guessing a fixed pixel value that could
+                                fall short if the buttons ever wrap to
+                                more lines than expected. */}
+                            <Box
+                                ref={this.bottomBarRefCallback}
+                                sx={{
+                                display: { xs: 'grid', sm: 'flex' },
+                                gridTemplateColumns: { xs: '1fr 1fr', sm: undefined },
+                                flexWrap: { sm: 'wrap' },
                                 gap: { xs: 0.75, sm: 2.5 },
                                 position: { xs: 'fixed', sm: 'static' },
                                 bottom: { xs: 0, sm: 'auto' },
@@ -918,7 +962,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                 <Button
                                     className="primary-color"
                                     variant='contained'
-                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
+                                    sx={{ flex: { sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
                                     onClick={() => {
                                         this.setState({
                                             activeTab: "AddUser",
@@ -932,7 +976,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                 <Button
                                     className="primary-color"
                                     variant='contained'
-                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
+                                    sx={{ flex: { sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
                                     onClick={() => {
                                         this.setState({
                                             isManageAdminAccessOpen: true,
@@ -944,7 +988,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                 <Button
                                     className="primary-color"
                                     variant='contained'
-                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
+                                    sx={{ flex: { sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
                                     onClick={() => {
                                         this.setState({
                                             isResetDemoAdminDialogOpen:true,
@@ -956,7 +1000,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                 <Button
                                     className="primary-color"
                                     variant='contained'
-                                    sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
+                                    sx={{ flex: { sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
                                     onClick={() => {
                                         this.setState({
                                             activeTab: "ViewNotification",
