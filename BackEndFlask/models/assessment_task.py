@@ -5,6 +5,7 @@ from models.utility import error_log
 from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from enums.roles import Roles
+from Functions.time import parse_utc_timestamp
 from errors.not_found import AssessmentTaskNotFound
 from models.checkin import delete_checkins_over_team_count, delete_latest_checkins_over_team_size
 from errors.validation import InvalidMaxTeamSize, InvalidNumberOfTeams
@@ -29,7 +30,7 @@ def validate_number_of_teams(number_of_teams):
             if number <= 0:
                 raise InvalidNumberOfTeams()
         except ValueError:
-                raise InvalidNumberOfTeams()
+                raise InvalidNumberOfTeams() from None
 
 def validate_max_team_size(max_team_size):
     if max_team_size is not None:
@@ -38,7 +39,7 @@ def validate_max_team_size(max_team_size):
             if number <= 0:
                 raise InvalidMaxTeamSize()
         except ValueError:
-            raise InvalidMaxTeamSize()
+            raise InvalidMaxTeamSize() from None
 
 @error_log
 def get_assessment_tasks():
@@ -89,7 +90,7 @@ def create_assessment_task(assessment_task):
         course_id=assessment_task["course_id"],
         rubric_id=assessment_task["rubric_id"],
         role_id=assessment_task["role_id"],
-        due_date=datetime.strptime(assessment_task["due_date"], '%Y-%m-%dT%H:%M:%S.%fZ'),
+        due_date=parse_utc_timestamp(assessment_task["due_date"], "due_date"),
         time_zone=assessment_task["time_zone"],
         show_suggestions=assessment_task["show_suggestions"],
         locked=False,
@@ -495,9 +496,8 @@ def delete_assessment_task(assessment_task_id):
     return one_assessment_task
 @error_log
 def toggle_notification_sent_to_true(assessment_task_id, date):
-    one_assessment_task = AssessmentTask.query.filter_by(assessment_task_id=assessment_task_id).first()
-
-    one_assessment_task.notification_sent = datetime.strptime(date, '%Y-%m-%dT%H:%M:%S.%fZ')
+    one_assessment_task = get_assessment_task(assessment_task_id)
+    one_assessment_task.notification_sent = parse_utc_timestamp(date, "Notification date")
 
     db.session.commit()
 

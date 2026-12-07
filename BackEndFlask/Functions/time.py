@@ -1,6 +1,9 @@
-from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
 import pytz
+from zoneinfo import ZoneInfo
+from datetime import datetime, timezone
+
+from constants.DateTime import UTC_TIMESTAMP_FORMAT
+from errors.validation import InvalidDateFormat, InvalidType
 
 timezone_list = {
     "PST": "America/Los_Angeles",
@@ -69,3 +72,30 @@ def ensure_utc_datetime(dt):
     if getattr(dt, "tzinfo", None) is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc)
+
+
+def parse_utc_timestamp(value: str, field_name: str) -> datetime:
+    """Parses a client-sent UTC timestamp.
+
+    Expects the format produced by JavaScript's `toISOString()`, for example
+    "2026-01-31T12:00:00.000Z".
+
+    Args:
+        value (str): The timestamp string to parse.
+        field_name (str): Name of the request field being parsed. Used in the error
+            message so the client knows which field was rejected.
+
+    Returns:
+        datetime: A naive datetime holding the UTC time.
+
+    Raises:
+        InvalidType: If `value` is not a str.
+        InvalidDateFormat: If `value` does not match `UTC_TIMESTAMP_FORMAT`.
+    """
+    if not isinstance(value, str):
+        raise InvalidType(field_name, "str", value)
+    try:
+        return datetime.strptime(value, UTC_TIMESTAMP_FORMAT)
+    except ValueError:
+        raise InvalidDateFormat(field_name) from None
+

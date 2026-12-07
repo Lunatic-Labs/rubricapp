@@ -44,7 +44,7 @@ class InvalidType(RubricAppError):
             f"Expected {feild} to be of type {type_expected}, got {type(received).__name__}.",
             HttpStatus.BAD_REQUEST,
         )
-        
+
 
 class InvalidNumberOfTeams(RubricAppError):
     """
@@ -73,5 +73,29 @@ class InvalidMaxTeamSize(RubricAppError):
         """Takes no arguments."""
         super().__init__(
             "Number of people on a team must be greater than 0.",
+            HttpStatus.BAD_REQUEST,
+        )
+
+
+class InvalidDateFormat(RubricAppError):
+    """Raised when a date field is not a correctly formatted UTC timestamp (400).
+
+    The client sees "<invalid_field> is not in the correct UTC format." The
+    rejected value is never put in the message.
+
+    Args:
+        invalid_field (str): Name of the request field that failed to parse,
+            e.g. "due_date".
+    """
+
+    def __init__(self, invalid_field: str):
+        """Builds the client-facing message and sets the 400 status.
+
+        Args:
+            invalid_field (str): Name of the request field that failed to
+                parse, e.g. "due_date".
+        """
+        super().__init__(
+            f"{invalid_field} must be a UTC timestamp like 2026-01-31T12:00:00.000Z.",
             HttpStatus.BAD_REQUEST,
         )
