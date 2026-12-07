@@ -313,6 +313,8 @@ def toggle_lock_status_route():
 def toggle_published_status_route():
     try:
         assessmentTaskId = request.args.get('assessmentTaskId')
+        if assessmentTaskId is None:
+            raise MissingParameters("Assessment task Id")
 
         toggle_published_status(assessmentTaskId)
 
@@ -322,9 +324,9 @@ def toggle_published_status_route():
             "assessment_tasks"
         )
     except Exception as e:
-        logger.exception(f"/assessment_task_toggle_publish failed: {e}")
+        logger.exception(f"/assessment_task_toggle_published failed: {e}")
         return create_bad_response(
-            "Unexpected error copying assessments from one course to another.",
+            "Unexpected error toggling published status.",
             "assessment_tasks",
             HttpStatus.INTERNAL_SERVER_ERROR.value,
         )

@@ -512,7 +512,7 @@ def toggle_lock_status(assessment_task_id):
 
 @error_log
 def toggle_published_status(assessment_task_id):
-    one_assessment_task = AssessmentTask.query.filter_by(assessment_task_id=assessment_task_id).first()
+    one_assessment_task = get_assessment_task(assessment_task_id)
     one_assessment_task.published = not one_assessment_task.published
     db.session.commit()
     return one_assessment_task
