@@ -505,7 +505,7 @@ def toggle_notification_sent_to_true(assessment_task_id, date):
 
 @error_log
 def toggle_lock_status(assessment_task_id):
-    one_assessment_task = AssessmentTask.query.filter_by(assessment_task_id=assessment_task_id).first()
+    one_assessment_task = get_assessment_task(assessment_task_id)
     one_assessment_task.locked = not one_assessment_task.locked
     db.session.commit()
     return one_assessment_task

@@ -285,29 +285,25 @@ def update_assessment_task():
         )
 
 
-@bp.route('/assessment_task_toggle_lock', methods=['PUT'])
+@bp.route("/assessment_task_toggle_lock", methods=["PUT"])
 @jwt_required()
 @bad_token_check()
 @AuthCheck()
 def toggle_lock_status_route():
     try:
-        assessmentTaskId = request.args.get('assessmentTaskId')
+        assessmentTaskId = request.args.get("assessmentTaskId")
         if assessmentTaskId is None:
             raise MissingParameters("assessment task ID")
 
-        toggle_lock_status(assessmentTaskId)#follow
+        toggle_lock_status(assessmentTaskId)
 
         return create_good_response(
             assessment_task_schema.dump(get_assessment_task(assessmentTaskId)),
             HttpStatus.CREATED.value,
-            "assessment_tasks"
+            "assessment_tasks",
         )
     except RubricAppError as rae:
-        return create_bad_response(
-            rae.message,
-            "assessment_tasks",
-            rae.http_status
-        )
+        return create_bad_response(rae.message, "assessment_tasks", rae.http_status)
     except Exception as e:
         logger.exception(f"/assessment_task_toggle_lock failed: {e}")
         return create_bad_response(
