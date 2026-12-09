@@ -225,7 +225,7 @@ def add_assessment_task():
         )
 
 
-@bp.route('/assessment_task', methods = ['PUT'])
+@bp.route("/assessment_task", methods=["PUT"])
 @jwt_required()
 @bad_token_check()
 @AuthCheck()
@@ -242,7 +242,7 @@ def update_assessment_task():
             missing_params = find_missing_params(
                 ("Assessment task ID", assessment_task_id),
                 ("Notification date", notification_date),
-                ("Notification message", notification_message)
+                ("Notification message", notification_message),
             )
 
             if missing_params:
@@ -250,31 +250,30 @@ def update_assessment_task():
 
             one_assessment_task = get_assessment_task(assessment_task_id)
 
-            if one_assessment_task.notification_sent == None:#follow
-                list_of_completed_assessments = get_completed_assessments_by_assessment_task_id(assessment_task_id)
+            if one_assessment_task.notification_sent == None:  # follow
+                list_of_completed_assessments = (
+                    get_completed_assessments_by_assessment_task_id(assessment_task_id)
+                )
 
                 for completed in list_of_completed_assessments:
                     if completed.team_id:
-                        get_team(completed.team_id)     # follow
+                        get_team(completed.team_id)  # follow
 
-                        email_students_feedback_is_ready_to_view(#follow
-                            get_students_by_team_id(#follow
-                                one_assessment_task.course_id,
-                                completed.team_id
+                        email_students_feedback_is_ready_to_view(  # follow
+                            get_students_by_team_id(  # follow
+                                one_assessment_task.course_id, completed.team_id
                             ),
-
-                            notification_message
+                            notification_message,
                         )
 
-                toggle_notification_sent_to_true(#follow
-                    assessment_task_id,
-                    notification_date
+                toggle_notification_sent_to_true(  # follow
+                    assessment_task_id, notification_date
                 )
 
             return create_good_response(
                 assessment_task_schema.dump(one_assessment_task),
                 HttpStatus.CREATED.value,
-                "assessment_tasks"
+                "assessment_tasks",
             )
 
         # TODO: Separate the logic into diff funcs/routes to clearly define when each instance of a route is called like notification vs a plain update.
@@ -283,7 +282,7 @@ def update_assessment_task():
         if assessment_task_id is None:
             raise MissingParameters("Assessment task ID")
 
-        updated_assessment_task = replace_assessment_task( #follow depth
+        updated_assessment_task = replace_assessment_task(  # follow depth
             request.json, assessment_task_id
         )
 
