@@ -235,9 +235,9 @@ def update_assessment_task():
         if request.args.get("notification"):
             assessment_task_id = request.args.get("assessment_task_id")
 
-            notification_date = request.json["notification_date"]
-
-            notification_message = request.json["notification_message"]
+            body = request.get_json(silent=True) or {}
+            notification_date = body.get("notification_date")
+            notification_message = body.get("notification_message")
 
             missing_params = find_missing_params(
                 ("Assessment task ID", assessment_task_id),
