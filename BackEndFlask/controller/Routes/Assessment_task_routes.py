@@ -292,17 +292,28 @@ def update_assessment_task():
 def toggle_lock_status_route():
     try:
         assessmentTaskId = request.args.get('assessmentTaskId')
+        if assessmentTaskId is None:
+            raise MissingParameters("assessment task ID")
 
-        toggle_lock_status(assessmentTaskId)
+        toggle_lock_status(assessmentTaskId)#follow
 
         return create_good_response(
             assessment_task_schema.dump(get_assessment_task(assessmentTaskId)),
-            201,
+            HttpStatus.CREATED.value,
             "assessment_tasks"
         )
-    except Exception as e:
+    except RubricAppError as re:
         return create_bad_response(
-            f"An error occurred toggling the lock status for assessment {e}", "assessment_tasks", 400
+            re.message,
+            "assessment_tasks",
+            re.http_status
+        )
+    except Exception as e:
+        logger.exception(f"/assessment_task_toggle_lock failed: {e}")
+        return create_bad_response(
+            "Unexpected error toggling lock status.",
+            "assessment_tasks",
+            HttpStatus.INTERNAL_SERVER_ERROR.value,
         )
 
 
