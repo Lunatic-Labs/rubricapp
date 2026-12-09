@@ -5,6 +5,7 @@ import pandas as pd
 import uuid
 import re
 import os
+from typing import Any
 
 # that is_valid_email works as should!
 def is_valid_email(email: str) -> bool:
@@ -163,3 +164,27 @@ def helper_create_user(
         "owner_id":   owner_id,
         "consent":    consent
     }, validate_emails=validate_emails)
+
+
+def find_missing_params(*params: tuple[str, Any]) -> list[str]:
+    """
+    Return the names of the parameters whose value is None.
+
+    Each argument is a (name, value) pair. Only `None` counts as missing, so
+    empty strings, 0 and False are treated as present. The result keeps the
+    order the pairs were passed in.
+
+    Args:
+        *params (tuple[str, Any]): One (name, value) pair per parameter. The
+            name is the client-facing label to report, e.g. "Source course ID".
+
+    Returns:
+        list[str]: Names of the parameters whose value is None, or an empty
+            list if none are missing.
+
+    Example:
+        >>> find_missing_params(("Source course ID", None), ("Name", "Bio 101"))
+        ['Source course ID']
+    """
+    missing = [param_name for param_name, param_val in params if param_val is None]
+    return missing

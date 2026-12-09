@@ -1,3 +1,5 @@
+from typing import Any
+
 from BackEndFlask.errors.base import RubricAppError
 from enums.http_status_codes import HttpStatus
 
@@ -6,18 +8,32 @@ class MissingParameters(RubricAppError):
     """
     Raised when a request leaves out required parameters (400).
 
-    The client sees "Missing Information: <message>".
+    The client sees "Missing Information: <names>", with the names joined by
+    ", ". Pass each name as its own argument; unpack a list with `*`.
 
     Args:
-        message (str): Names only what is missing, e.g. "password, assessment_task_id".
+        *names (str): Names of the missing parameters, e.g. "password",
+            "assessment_task_id". Must not be empty.
+
+    Example:
+        raise MissingParameters("Assessment task ID")
+        raise MissingParameters(*missing)
     """
 
-    def __init__(self, message: str):
+    def __init__(self, *names: str):
         """
         Args:
-            message (str): Names only what is missing, e.g. "password, assessment_task_id".
+            *names (str): Names of the missing parameters. Each must be a
+                string; do not pass a list directly, unpack it with `*`.
+
+        Raises:
+            ValueError: If no names are given.
         """
-        super().__init__("Missing Information: " + message, HttpStatus.BAD_REQUEST)
+        if not names:
+            raise ValueError("MissingParameters; Developer side error.")
+        super().__init__(
+            "Missing Information: " + ", ".join(names), HttpStatus.BAD_REQUEST
+        )
 
 
 class InvalidType(RubricAppError):
@@ -33,7 +49,7 @@ class InvalidType(RubricAppError):
         received (Any): The value that was actually sent.
     """
 
-    def __init__(self, feild: str, type_expected: str, received: any):
+    def __init__(self, feild: str, type_expected: str, received: Any):
         """
         Args:
             field (str): Name of the offending field.

@@ -15,6 +15,7 @@ from models.course import get_course
 from BackEndFlask.errors.base import RubricAppError
 from controller.Route_response import *
 from enums.http_status_codes import HttpStatus
+from Functions.helper import find_missing_params
 from models.user_course import get_user_courses_by_user_id
 from errors.validation import MissingParameters, InvalidType
 from errors.auth import IncorrectTeamPassword, TeamPasswordNotSet
@@ -231,24 +232,33 @@ def add_assessment_task():
 @admin_check()
 def update_assessment_task():
     try:
-        if request.args and request.args.get("notification"):
+        if request.args.get("notification"):
             assessment_task_id = request.args.get("assessment_task_id")
 
             notification_date = request.json["notification_date"]
 
             notification_message = request.json["notification_message"]
 
-            one_assessment_task = get_assessment_task(assessment_task_id)   # Trigger an error if not exists
+            missing_params = find_missing_params(
+                ("Assessment task ID", assessment_task_id),
+                ("Notification date", notification_date),
+                ("Notification message", notification_message)
+            )
 
-            if one_assessment_task.notification_sent == None:
+            if missing_params:
+                raise MissingParameters(*missing_params)
+
+            one_assessment_task = get_assessment_task(assessment_task_id)
+
+            if one_assessment_task.notification_sent == None:#follow
                 list_of_completed_assessments = get_completed_assessments_by_assessment_task_id(assessment_task_id)
 
                 for completed in list_of_completed_assessments:
                     if completed.team_id:
-                        get_team(completed.team_id)     # Trigger an error if not exists
+                        get_team(completed.team_id)     # follow
 
-                        email_students_feedback_is_ready_to_view(
-                            get_students_by_team_id(
+                        email_students_feedback_is_ready_to_view(#follow
+                            get_students_by_team_id(#follow
                                 one_assessment_task.course_id,
                                 completed.team_id
                             ),
@@ -256,32 +266,40 @@ def update_assessment_task():
                             notification_message
                         )
 
-                toggle_notification_sent_to_true(
+                toggle_notification_sent_to_true(#follow
                     assessment_task_id,
                     notification_date
                 )
 
             return create_good_response(
                 assessment_task_schema.dump(one_assessment_task),
-                201,
+                HttpStatus.CREATED.value,
                 "assessment_tasks"
             )
 
-        assessment_task_id = request.args.get("assessment_task_id")
+        # TODO: Separate the logic into diff funcs/routes to clearly define when each instance of a route is called like notification vs a plain update.
 
-        updated_assessment_task = replace_assessment_task(
+        assessment_task_id = request.args.get("assessment_task_id")
+        if assessment_task_id is None:
+            raise MissingParameters("Assessment task ID")
+
+        updated_assessment_task = replace_assessment_task( #follow depth
             request.json, assessment_task_id
         )
 
         return create_good_response(
             assessment_task_schema.dump(updated_assessment_task),
-            201,
+            HttpStatus.CREATED.value,
             "assessment_tasks",
         )
-
+    except RubricAppError as rae:
+        return create_bad_response(rae.message, "assessment_tasks", rae.http_status)
     except Exception as e:
+        logger.exception(f"/assessment_task_toggle_lock failed: {e}")
         return create_bad_response(
-            f"An error occurred replacing an assessment tasks: {e}", "assessment_task", 400
+            "Unexpected error toggling lock status.",
+            "assessment_tasks",
+            HttpStatus.INTERNAL_SERVER_ERROR.value,
         )
 
 
@@ -293,7 +311,7 @@ def toggle_lock_status_route():
     try:
         assessmentTaskId = request.args.get("assessmentTaskId")
         if assessmentTaskId is None:
-            raise MissingParameters("assessment task ID")
+            raise MissingParameters("Assessment task ID")
 
         toggle_lock_status(assessmentTaskId)
 
@@ -354,16 +372,12 @@ def copy_course_assessments():
         source_course_id = request.args.get("source_course_id")
         destination_course_id = request.args.get("destination_course_id")
 
-        missing = [
-            param_name
-            for param_name, param_val in (
-                ("Source Course ID", source_course_id),
-                ("Destination Course ID", destination_course_id),
-            )
-            if param_val is None
-        ]
+        missing = find_missing_params(
+            ("Source course ID", source_course_id),
+            ("Destination course ID", destination_course_id)
+        )
         if missing:
-            raise MissingParameters(",".join(missing))
+            raise MissingParameters(*missing)
 
         get_course(source_course_id)  # Trigger an error if not exists.
 
