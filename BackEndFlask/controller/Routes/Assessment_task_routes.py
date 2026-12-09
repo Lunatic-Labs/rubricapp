@@ -334,6 +334,12 @@ def toggle_published_status_route():
             HttpStatus.OK.value,
             "assessment_tasks"
         )
+    except RubricAppError as re:
+        return create_bad_response(
+            re.message,
+            "assessment_tasks",
+            re.http_status
+        )
     except Exception as e:
         logger.exception(f"/assessment_task_toggle_published failed: {e}")
         return create_bad_response(
