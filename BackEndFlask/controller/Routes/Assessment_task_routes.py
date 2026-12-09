@@ -302,11 +302,11 @@ def toggle_lock_status_route():
             HttpStatus.CREATED.value,
             "assessment_tasks"
         )
-    except RubricAppError as re:
+    except RubricAppError as rae:
         return create_bad_response(
-            re.message,
+            rae.message,
             "assessment_tasks",
-            re.http_status
+            rae.http_status
         )
     except Exception as e:
         logger.exception(f"/assessment_task_toggle_lock failed: {e}")
@@ -317,13 +317,13 @@ def toggle_lock_status_route():
         )
 
 
-@bp.route('/assessment_task_toggle_published', methods=['PUT'])
+@bp.route("/assessment_task_toggle_published", methods=["PUT"])
 @jwt_required()
 @bad_token_check()
 @AuthCheck()
 def toggle_published_status_route():
     try:
-        assessmentTaskId = request.args.get('assessmentTaskId')
+        assessmentTaskId = request.args.get("assessmentTaskId")
         if assessmentTaskId is None:
             raise MissingParameters("Assessment task Id")
 
@@ -332,14 +332,10 @@ def toggle_published_status_route():
         return create_good_response(
             assessment_task_schema.dump(get_assessment_task(assessmentTaskId)),
             HttpStatus.OK.value,
-            "assessment_tasks"
-        )
-    except RubricAppError as re:
-        return create_bad_response(
-            re.message,
             "assessment_tasks",
-            re.http_status
         )
+    except RubricAppError as rae:
+        return create_bad_response(rae.message, "assessment_tasks", rae.http_status)
     except Exception as e:
         logger.exception(f"/assessment_task_toggle_published failed: {e}")
         return create_bad_response(
@@ -393,8 +389,8 @@ def copy_course_assessments():
             HttpStatus.CREATED.value,
             "assessment_tasks",
         )
-    except RubricAppError as e:
-        return create_bad_response(e.message, "assessment_tasks", e.http_status)
+    except RubricAppError as rae:
+        return create_bad_response(rae.message, "assessment_tasks", rae.http_status)
     except Exception as e:
         logger.exception(f"/copy_course_assessments failed: {e}")
         return create_bad_response(
@@ -428,8 +424,8 @@ def verify_team_password():
                 {"message": "Password is correct."}, HttpStatus.OK.value, "assessment_tasks"
             )
         raise IncorrectTeamPassword()
-    except RubricAppError as e:
-        return create_bad_response(e.message, "assessment_tasks", e.http_status)
+    except RubricAppError as rae:
+        return create_bad_response(rae.message, "assessment_tasks", rae.http_status)
     except Exception as e:
         logger.exception(f"/verify_team_password failed: {e}")
         return create_bad_response(
