@@ -17,6 +17,7 @@ import Divider from '@mui/material/Divider';
 import Logout from '../Logout/Logout';
 import Logo from "./sbTextFixed.png";
 import Settings from '@mui/icons-material/Settings';
+import InstallAppButton from '../Components/InstallAppButton';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 
 // For further documentation look inside the README
@@ -81,14 +82,22 @@ export default function ButtonAppBar(props: ButtonAppBarProps) {
             alt="SkillBuilder logo"
             src={Logo}
           />
-          <Box component="div" sx={{ paddingLeft:{xs:"2rem"},display: 'flex', justifyContent:'space-between',alignItems:'center'}}>
+          {/* Mobile keeps it here, next to the logo; desktop moves it into
+              the right-hand group below, beside the account name, instead. */}
+          <Box sx={{ display: { xs: 'block', sm: 'none' } }}>
+            <InstallAppButton size="small" />
+          </Box>
+          <Box component="div" sx={{ paddingLeft:{xs:"2rem"},display: 'flex', justifyContent:'space-between',alignItems:'center', gap: 2 }}>
+            <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
+              <InstallAppButton size="small" />
+            </Box>
             <Typography variant='h5' sx={{
                 color:"var(--navbar-text)",
                 fontFamily: "Roboto",
                 fontSize: {xs:"12px",md:"14px"},
                 fontStyle: "normal",
                 fontWeight: "400 !important",
-                lineHeight:"150%" 
+                lineHeight:"150%"
                 }} >
                 {props.userName}
             </Typography>

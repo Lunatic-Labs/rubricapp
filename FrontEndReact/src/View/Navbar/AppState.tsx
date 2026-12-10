@@ -110,6 +110,10 @@ interface AppStateState {
     addUser: boolean | null;
     isManageAdminAccessOpen: boolean;
     isResetDemoAdminDialogOpen:boolean;
+    // Measured (not guessed) height of the SuperAdmin Users page's fixed
+    // mobile bottom bar -- see bottomBarRefCallback. Starts at a reasonable
+    // guess so there's no visible jump before the first real measurement.
+    bottomBarHeight: number;
     course: CourseType | null;
     addCourse: boolean | null;
     assessmentTask: AssessmentTaskType | null;
@@ -180,6 +184,28 @@ class AppState extends Component<AppStateProps, AppStateState> {
 
     private adminViewUsersRef = createRef<AdminViewUsers>();
 
+    // A callback ref, not createRef: the bottom bar only exists while
+    // activeTab==="SuperAdminUsers", so a plain ref set up once in
+    // componentDidMount could miss it entirely (e.g. a non-SuperAdmin who
+    // starts on a different tab) or go stale across tab switches. This
+    // starts/stops observing exactly when the node mounts/unmounts instead.
+    private bottomBarResizeObserver: ResizeObserver | null = null;
+
+    private bottomBarRefCallback = (node: HTMLDivElement | null) => {
+        this.bottomBarResizeObserver?.disconnect();
+        this.bottomBarResizeObserver = null;
+
+        if (node) {
+            this.bottomBarResizeObserver = new ResizeObserver((entries) => {
+                const entry = entries[0];
+                if (entry) {
+                    this.setState({ bottomBarHeight: Math.ceil(entry.contentRect.height) });
+                }
+            });
+            this.bottomBarResizeObserver.observe(node);
+        }
+    };
+
     constructor(props: AppStateProps) {
         super(props);
         
@@ -196,6 +222,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
 
             isManageAdminAccessOpen:false,
             isResetDemoAdminDialogOpen:false,
+            bottomBarHeight: 84,
 
             user: null,
             addUser: null,
@@ -881,6 +908,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
 
     componentWillUnmount() {
         this.screenHistory.stop();
+        this.bottomBarResizeObserver?.disconnect();
     }
 
     render() {
@@ -901,65 +929,119 @@ class AppState extends Component<AppStateProps, AppStateState> {
                 */}
 
                 {this.state.activeTab==="SuperAdminUsers" &&
-                    <Box className="page-spacing">
-                        <Typography data-testid="super-admin-title" sx={{fontWeight:'700'}} variant="h5">
-                            Users
-                        </Typography>
+                    <Box className="page-spacing" sx={{ pt: { xs: 0.5, sm: undefined }, pb: { xs: `${this.state.bottomBarHeight + 16}px`, sm: 0 } }}>
+                        <Box sx={{
+                            display: 'flex',
+                            flexDirection: { xs: 'column', sm: 'row' },
+                            justifyContent: 'space-between',
+                            alignItems: { xs: 'stretch', sm: 'center' },
+                            gap: { xs: 1.5, sm: 2 },
+                        }}>
+                            <Typography data-testid="super-admin-title" sx={{fontWeight:'700'}} variant="h5">
+                                Users
+                            </Typography>
+                            {/* On mobile this bar is pinned flush to the bottom of
+                                the viewport, like a native app's bottom toolbar (e.g.
+                                Chrome's own tab-bar) -- it never scrolls away, and
+                                the page content above gets matching bottom padding
+                                (pb on page-spacing, above) so the last list item is
+                                never hidden behind it. Flush against the edge (not
+                                raised) so there's no gap showing the page background
+                                through underneath it. The shadow is the header's own
+                                default elevation (MUI's shadows[4]) with every
+                                y-offset's sign flipped, so it casts upward onto the
+                                content instead of downward -- same shadow, mirrored.
+                                Unchanged on desktop, where it still renders inline
+                                next to the title. A fixed flex-basis
+                                (flex: '1 1 0' + minWidth: 0) let all four
+                                share one row by shrinking indefinitely,
+                                which never actually triggers a wrap --
+                                at 320px that's ~70px per button, too
+                                narrow for "View Notifications" and the
+                                text overflowed its own button. A real
+                                2-column grid at xs guarantees exactly 2
+                                per row instead, and ref measures its
+                                actual rendered height (bottomBarHeight,
+                                used for the page's pb above) instead of
+                                guessing a fixed pixel value that could
+                                fall short if the buttons ever wrap to
+                                more lines than expected. */}
+                            <Box
+                                ref={this.bottomBarRefCallback}
+                                sx={{
+                                display: { xs: 'grid', sm: 'flex' },
+                                gridTemplateColumns: { xs: '1fr 1fr', sm: undefined },
+                                flexWrap: { sm: 'wrap' },
+                                gap: { xs: 0.75, sm: 2.5 },
+                                position: { xs: 'fixed', sm: 'static' },
+                                bottom: { xs: 0, sm: 'auto' },
+                                left: { xs: 0, sm: 'auto' },
+                                right: { xs: 0, sm: 'auto' },
+                                zIndex: { xs: 1100, sm: 'auto' },
+                                bgcolor: { xs: 'background.paper', sm: 'transparent' },
+                                boxShadow: {
+                                    xs: '0px -2px 4px -1px rgba(0,0,0,0.2), 0px -4px 5px 0px rgba(0,0,0,0.14), 0px -1px 10px 0px rgba(0,0,0,0.12)',
+                                    sm: 'none',
+                                },
+                                p: { xs: 1, sm: 0 },
+                            }}>
+                                <Button
+                                    className="primary-color"
+                                    variant='contained'
+                                    sx={{ flex: { sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
+                                    onClick={() => {
+                                        this.setState({
+                                            activeTab: "AddUser",
+                                            user: null,
+                                            addUser: true
+                                        });
+                                    }}
+                                >
+                                    Add User
+                                </Button>
+                                <Button
+                                    className="primary-color"
+                                    variant='contained'
+                                    sx={{ flex: { sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
+                                    onClick={() => {
+                                        this.setState({
+                                            isManageAdminAccessOpen: true,
+                                        });
+                                    }}
+                                >
+                                    Manage Admins
+                                </Button>
+                                <Button
+                                    className="primary-color"
+                                    variant='contained'
+                                    sx={{ flex: { sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
+                                    onClick={() => {
+                                        this.setState({
+                                            isResetDemoAdminDialogOpen:true,
+                                        });
+                                    }}
+                                >
+                                    Reset Demo Users
+                                </Button>
+                                <Button
+                                    className="primary-color"
+                                    variant='contained'
+                                    sx={{ flex: { sm: '0 0 auto' }, minWidth: 0, fontSize: { xs: '0.7rem', sm: '0.875rem' }, lineHeight: { xs: 1.15, sm: undefined }, py: { xs: '4px', sm: undefined }, px: { xs: '6px', sm: undefined } }}
+                                    onClick={() => {
+                                        this.setState({
+                                            activeTab: "ViewNotification",
+                                            user: null,
+                                            addUser: true
+                                        });
+                                    }}
+                                >
+                                    View Notifications
+                                </Button>
+                            </Box>
+                        </Box>
                         <AdminViewUsers
                             ref={this.adminViewUsersRef}
                             navbar={this}
-                            actionsSlot={
-                                <div style={{display:"flex", gap:"20px"}}>
-                                    <Button
-                                        className="primary-color"
-                                        variant='contained'
-                                        onClick={() => {
-                                            this.setState({
-                                                activeTab: "AddUser",
-                                                user: null,
-                                                addUser: true
-                                            });
-                                        }}
-                                    >
-                                        Add User
-                                    </Button>
-                                    <Button
-                                        className="primary-color"
-                                        variant='contained'
-                                        onClick={() => {
-                                            this.setState({
-                                                isManageAdminAccessOpen: true,
-                                            });
-                                        }}
-                                    >
-                                        Manage Admins
-                                    </Button>
-                                    <Button
-                                        className="primary-color"
-                                        variant='contained'
-                                        onClick={() => {
-                                            this.setState({
-                                                isResetDemoAdminDialogOpen:true,
-                                            });
-                                        }}
-                                    >
-                                        Reset Demo Users
-                                    </Button>
-                                    <Button 
-                                        className="primary-color"
-                                        variant='contained'
-                                        onClick={() => {
-                                            this.setState({
-                                                activeTab: "ViewNotification",
-                                                user: null,
-                                                addUser: true
-                                            });
-                                        }}
-                                    >
-                                        View Notifications
-                                    </Button>
-                                </div>
-                            }
                         />
                         <ManageAdminsAccessDialog
                             open={this.state.isManageAdminAccessOpen}

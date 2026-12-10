@@ -67,8 +67,11 @@ export default defineConfig({
     // tunnel they prefer — their own Cloudflare quick tunnel (a new random
     // *.trycloudflare.com subdomain every run) or their own free ngrok
     // static domain (*.ngrok-free.app / *.ngrok-free.dev) — without editing
-    // this file for each person's specific domain.
-    allowedHosts: ['.trycloudflare.com', '.ngrok-free.app', '.ngrok-free.dev'],
+    // this file for each person's specific domain. '10.0.0.168' is one
+    // dev's own LAN IP, for testing from a phone on the same Wi-Fi without
+    // a tunnel -- DHCP can reassign it, so it may need updating later if
+    // Vite starts rejecting it again.
+    allowedHosts: ['.trycloudflare.com', '.ngrok-free.app', '.ngrok-free.dev', '10.0.0.168'],
     // Proxies /api straight to the local backend, so the app and its API
     // calls share one origin — matching what the service worker's own
     // config already assumes (navigateFallbackDenylist is a path pattern,
