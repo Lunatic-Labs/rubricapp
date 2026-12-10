@@ -74,8 +74,10 @@ function renderManualInstructions(platform: ManualInstallPlatform): ReactNode {
         case 'macos-safari-old':
             return (
                 <Typography>
-                    Adding SkillBuilder to your Dock needs Safari 17 or later.
-                    Try updating Safari, or use Chrome or Edge instead.
+                    Adding SkillBuilder to your Dock needs both Safari 17 and
+                    macOS Sonoma (14) or later. Updating Safari alone won&apos;t
+                    enable it on an older macOS &mdash; try Chrome or Edge
+                    instead, or update macOS to use this feature.
                 </Typography>
             );
         case 'android-firefox':
