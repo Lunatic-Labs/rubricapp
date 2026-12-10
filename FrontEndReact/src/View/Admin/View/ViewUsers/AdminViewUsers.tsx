@@ -29,6 +29,7 @@ import { User } from '../../../../types/User';
 
 interface AdminViewUsersProps {
     navbar: any;
+    actionsSlot?: React.ReactNode;
 }
 
 interface AdminViewUsersState {
@@ -175,6 +176,7 @@ class AdminViewUsers extends Component<AdminViewUsersProps, AdminViewUsersState>
                         onError={this.setErrorMessage}
                         onSuccess={this.setSuccessMessage}
                         refreshData={this.fetchData}
+                        actionsSlot={this.props.actionsSlot}
                     />
                 </Box>
             )

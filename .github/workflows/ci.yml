@@ -112,6 +112,10 @@ jobs:
         working-directory: FrontEndReact/
         run: npx eslint --max-warnings=0 .
 
+      - name: Type-check FrontEnd
+        working-directory: FrontEndReact/
+        run: npx tsc --noEmit -p .
+
   tests:
     timeout-minutes: 10
     runs-on: ubuntu-24.04

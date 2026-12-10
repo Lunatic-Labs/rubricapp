@@ -2,7 +2,10 @@
 // allows you to do things like:
 // expect(element).toHaveTextContent(/react/i)
 // learn more: https://github.com/testing-library/jest-dom
-import '@testing-library/jest-dom';
+// The /jest-globals entry registers the matchers on @jest/globals' expect, which
+// is what the tests import, so tsc also sees their types.
+import '@testing-library/jest-dom/jest-globals';
+import { jest } from '@jest/globals';
 // jest-environment-jsdom does not provide fetch/Headers/Request/Response.
 import 'whatwg-fetch';
 // jsdom v21+ makes window.location unconfigurable/unforgeable; this patches
@@ -22,7 +25,7 @@ global.ResizeObserver = ResizeObserver;
 // jsdom doesn't implement matchMedia; MUI's useMediaQuery needs it.
 Object.defineProperty(window, 'matchMedia', {
     writable: true,
-    value: jest.fn().mockImplementation((query) => ({
+    value: jest.fn((query: string) => ({
         matches: false,
         media: query,
         onchange: null,
