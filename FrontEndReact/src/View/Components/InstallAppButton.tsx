@@ -57,22 +57,25 @@ function renderManualInstructions(platform: ManualInstallPlatform): ReactNode {
             return (
                 <Box>
                     <Typography sx={{ mb: 1 }}>
-                        To add SkillBuilder to your Dock:
+                        To add SkillBuilder to your Dock (needs macOS Sonoma (14) or later):
                     </Typography>
                     <Typography component="ol" sx={{ pl: 3 }}>
                         <li>Open the <strong>File</strong> menu in Safari&apos;s menu bar, at the top of your screen.</li>
                         <li>Choose &quot;Add to Dock&hellip;&quot;</li>
                         <li>Click &quot;Add&quot; in the dialog that appears.</li>
                     </Typography>
+                    <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>
+                        Don&apos;t see &quot;Add to Dock&quot;? Your Mac is probably running
+                        a version of macOS older than Sonoma &mdash; try Chrome or Edge
+                        instead, or update macOS to use this feature.
+                    </Typography>
                 </Box>
             );
         case 'macos-safari-old':
             return (
                 <Typography>
-                    Adding SkillBuilder to your Dock needs macOS Sonoma (14) or
-                    later. Your Mac is running an older version, so this option
-                    isn&apos;t available yet &mdash; try Chrome or Edge instead,
-                    or update macOS to use this feature.
+                    Adding SkillBuilder to your Dock needs Safari 17 or later.
+                    Try updating Safari, or use Chrome or Edge instead.
                 </Typography>
             );
         case 'android-firefox':

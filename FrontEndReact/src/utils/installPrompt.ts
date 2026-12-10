@@ -151,23 +151,21 @@ export function getManualInstallPlatform(): ManualInstallPlatform {
     const isAndroidWebView = isAndroid && /;\s*wv\)/i.test(ua);
     // Unlike Firefox's version rollout (deliberately not parsed -- see
     // 'windows-firefox' above), Safari's "Version/X" token is reliable:
-    // Apple ties it tightly to macOS releases. But Safari 17 itself isn't
-    // sufficient on its own -- Apple backports Safari updates to the
-    // previous couple of macOS releases, so Safari 17 can run on Monterey
-    // or Ventura too. "Add to Dock" specifically needs macOS Sonoma (14)
-    // or later, so both the Safari version AND the macOS version (the
-    // "Mac OS X 14_1"-style token, also reliable for real Mac hardware)
-    // have to clear their own bar.
+    // Apple ties it tightly to real Safari releases. The "Mac OS X NN_N"
+    // OS-version token is NOT reliable, though -- Apple freezes it at
+    // "10_15_7" on modern Safari for privacy, regardless of the Mac's
+    // actual OS version, so it can't be used to detect Sonoma (14) or
+    // later, which "Add to Dock" actually requires. Gate on the Safari
+    // version alone; InstallAppButton's manual instructions state the
+    // Sonoma requirement as something the user can check for themselves,
+    // since the UA can't confirm it one way or the other.
     const safariVersionMatch = ua.match(/version\/(\d+)/i);
     const safariVersion = safariVersionMatch?.[1] ? parseInt(safariVersionMatch[1], 10) : 0;
-    const macosVersionMatch = ua.match(/mac os x (\d+)[_.]/i);
-    const macosVersion = macosVersionMatch?.[1] ? parseInt(macosVersionMatch[1], 10) : 0;
-    const supportsAddToDock = safariVersion >= 17 && macosVersion >= 14;
 
     if (isIOSDevice || isDesktopModeIPad) {
         return 'ios';
     }
-    if (isMac && isSafari && supportsAddToDock) {
+    if (isMac && isSafari && safariVersion >= 17) {
         return 'macos-safari';
     }
     if (isMac && isSafari) {
