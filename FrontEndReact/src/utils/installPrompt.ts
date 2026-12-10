@@ -93,11 +93,11 @@ export function canPromptInstall(): boolean {
 // instructions themselves ("look for this option; if it's not there, you
 // don't have it yet") avoids asserting support or non-support we can't
 // actually confirm either way.
-// 'android-webview' is fundamentally different from the others: it's not
-// "a different install path," it's "no install path is reachable from
-// here at all." A WebView is a bare rendering surface an app embeds
-// inside itself (e.g. an in-app browser opened from a link in another
-// app) -- it has no address bar and no browser menu of its own, so
+// 'android-webview' and 'ios-webview' are fundamentally different from the
+// others: they're not "a different install path," they're "no install path
+// is reachable from here at all." A WebView is a bare rendering surface an
+// app embeds inside itself (e.g. an in-app browser opened from a link in
+// another app) -- it has no address bar and no browser menu of its own, so
 // there's no install icon or menu option to point anyone toward.
 // 'macos-safari-old' is Mac Safari that fails the Sonoma+Safari-17 check
 // below -- a distinct case from 'unsupported', since it's wrong to tell
@@ -106,6 +106,7 @@ export function canPromptInstall(): boolean {
 // macOS requirement and suggesting Chrome/Edge instead.
 export type ManualInstallPlatform =
     | 'ios'
+    | 'ios-webview'
     | 'macos-safari'
     | 'macos-safari-old'
     | 'android-firefox'
@@ -149,6 +150,15 @@ export function getManualInstallPlatform(): ManualInstallPlatform {
     // isChromium below, since a WebView's UA otherwise contains "Chrome"
     // and would match that check first.
     const isAndroidWebView = isAndroid && /;\s*wv\)/i.test(ua);
+    // iOS has no standardized WebView marker like Android's "; wv)" --
+    // embedded WKWebViews (Facebook, Instagram, etc.) still match
+    // isIOSDevice above via "iPhone"/"iPad" in the UA, but they add their
+    // own app-specific token on top of it, which is what's actually
+    // checked for here. Checked ahead of isIOSDevice below, since a
+    // WebView's UA otherwise looks just like Safari's and would
+    // incorrectly get the Share-sheet instructions, which don't exist
+    // inside a bare WebView with no browser chrome of its own.
+    const isIOSWebView = isIOSDevice && /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|Pinterest|LinkedInApp|GSA\//i.test(ua);
     // Unlike Firefox's version rollout (deliberately not parsed -- see
     // 'windows-firefox' above), Safari's "Version/X" token is reliable:
     // Apple ties it tightly to real Safari releases. The "Mac OS X NN_N"
@@ -162,6 +172,9 @@ export function getManualInstallPlatform(): ManualInstallPlatform {
     const safariVersionMatch = ua.match(/version\/(\d+)/i);
     const safariVersion = safariVersionMatch?.[1] ? parseInt(safariVersionMatch[1], 10) : 0;
 
+    if (isIOSWebView) {
+        return 'ios-webview';
+    }
     if (isIOSDevice || isDesktopModeIPad) {
         return 'ios';
     }

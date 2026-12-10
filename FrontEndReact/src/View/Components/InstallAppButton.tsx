@@ -53,6 +53,14 @@ function renderManualInstructions(platform: ManualInstallPlatform): ReactNode {
                     </Typography>
                 </Box>
             );
+        case 'ios-webview':
+            return (
+                <Typography>
+                    This page is open inside another app, which can&apos;t install
+                    SkillBuilder directly. Open this page in Safari to install it
+                    from there.
+                </Typography>
+            );
         case 'macos-safari':
             return (
                 <Box>
