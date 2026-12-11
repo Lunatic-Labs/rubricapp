@@ -34,6 +34,7 @@ import AdminViewCustomRubrics from '../Admin/View/ViewCustomRubrics/AdminViewCus
 import UserAccount from './UserAccount';
 import PrivacyPolicy from './PrivacyPolicy';
 import ViewNotification from '../Admin/View/ViewDashboard/Notifications';
+import MyNotifications from '../Admin/View/ViewDashboard/MyNotifications';
 import { AssessmentTask as AssessmentTaskType } from '../../types/AssessmentTask';
 import { CompleteAssessmentTask as CompleteAssessmentTaskType } from '../../types/CompleteAssessmentTask';
 import { Course as CourseType } from '../../types/Course';
@@ -43,6 +44,7 @@ import Settings from './Settings';
 import ScreenHistory from './screenHistory';
 import { genericResourceGET, parseRoleNames } from '../../utility';
 import ManageAdminsAccessDialog from '../Components/ManageAdminAccessDialog';
+import ResetDemoAdminsDialog from '../Components/ResetDemoUsersDialog';
 
 /**
  * Creates an instance of the AppState component.
@@ -106,7 +108,8 @@ interface AppStateState {
     activeTab: string;
     user: UserType | null;
     addUser: boolean | null;
-    manageAdminAccessOpen: boolean;
+    isManageAdminAccessOpen: boolean;
+    isResetDemoAdminDialogOpen:boolean;
     course: CourseType | null;
     addCourse: boolean | null;
     assessmentTask: AssessmentTaskType | null;
@@ -191,7 +194,8 @@ class AppState extends Component<AppStateProps, AppStateState> {
         this.state = {
             activeTab: this.props.isSuperAdmin ? "SuperAdminUsers" : "Courses",
 
-            manageAdminAccessOpen:false,
+            isManageAdminAccessOpen:false,
+            isResetDemoAdminDialogOpen:false,
 
             user: null,
             addUser: null,
@@ -764,9 +768,33 @@ class AppState extends Component<AppStateProps, AppStateState> {
     // componentDidMount can be modified to accomodate more functions as the
     // app is updated.
     componentDidMount() {
+        // A push notification's notificationclick handler (public/push-sw.js)
+        // navigates here with this marker rather than postMessage-ing an
+        // already-open tab, since that would miss any tab that hasn't reached
+        // this component yet (e.g. still on the login screen). Works the same
+        // way whether the click opened a fresh tab or navigated an existing
+        // one, on both desktop and mobile.
+        if (this.state) {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('view') === 'notifications') {
+                params.delete('view');
+                const newSearch = params.toString();
+                window.history.replaceState({}, '', `${window.location.pathname}${newSearch ? `?${newSearch}` : ''}`);
+                // Students get this same marker from their own "feedback is ready"
+                // push, but /my_admin_notifications (what this page fetches) is
+                // admin-only -- routing them here would fail that request and
+                // trip the generic client's logout-on-auth-failure handling.
+                // There's no student-facing equivalent of this page yet, so just
+                // leave them on their normal default tab instead of guessing one.
+                if (this.props.isAdmin || this.props.isSuperAdmin) {
+                    this.setState({ activeTab: 'MyNotifications' });
+                }
+            }
+        }
+
         const cookies = new Cookies();
         const user = cookies.get('user');
-        
+
         // if users darkmode preferance is saved in cookies it will be loaded.
         if (user && user.user_dark_mode) {
             document.body.classList.add('mode');
@@ -862,6 +890,7 @@ class AppState extends Component<AppStateProps, AppStateState> {
                     userName={this.props.userName}
                     logout={this.props.logout}
                     setNewTab={this.setNewTab}
+                    isAdmin={Boolean(this.props.isAdmin || this.props.isSuperAdmin)}
                 />
 
                 {/*
@@ -873,11 +902,13 @@ class AppState extends Component<AppStateProps, AppStateState> {
 
                 {this.state.activeTab==="SuperAdminUsers" &&
                     <Box className="page-spacing">
-                        <div className="d-flex justify-content-between align-items-center">
-                            <Typography data-testid="super-admin-title" sx={{fontWeight:'700'}} variant="h5"> 
-                                Users
-                            </Typography>
-                            <Box>
+                        <Typography data-testid="super-admin-title" sx={{fontWeight:'700'}} variant="h5">
+                            Users
+                        </Typography>
+                        <AdminViewUsers
+                            ref={this.adminViewUsersRef}
+                            navbar={this}
+                            actionsSlot={
                                 <div style={{display:"flex", gap:"20px"}}>
                                     <Button
                                         className="primary-color"
@@ -892,16 +923,27 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                     >
                                         Add User
                                     </Button>
-                                    <Button 
+                                    <Button
                                         className="primary-color"
                                         variant='contained'
                                         onClick={() => {
                                             this.setState({
-                                                manageAdminAccessOpen: true,
+                                                isManageAdminAccessOpen: true,
                                             });
                                         }}
                                     >
                                         Manage Admins
+                                    </Button>
+                                    <Button
+                                        className="primary-color"
+                                        variant='contained'
+                                        onClick={() => {
+                                            this.setState({
+                                                isResetDemoAdminDialogOpen:true,
+                                            });
+                                        }}
+                                    >
+                                        Reset Demo Users
                                     </Button>
                                     <Button 
                                         className="primary-color"
@@ -917,15 +959,17 @@ class AppState extends Component<AppStateProps, AppStateState> {
                                         View Notifications
                                     </Button>
                                 </div>
-                            </Box>
-                        </div>
-                        <AdminViewUsers
-                            ref={this.adminViewUsersRef}
-                            navbar={this}
+                            }
                         />
                         <ManageAdminsAccessDialog
-                            open={this.state.manageAdminAccessOpen}
-                            onClose={() => this.setState({manageAdminAccessOpen:false})}
+                            open={this.state.isManageAdminAccessOpen}
+                            onClose={() => this.setState({isManageAdminAccessOpen:false})}
+                            onSuccess={() => this.adminViewUsersRef.current?.fetchData()}
+                            onError={(message) => this.adminViewUsersRef.current?.setErrorMessage(message)}
+                        />
+                        <ResetDemoAdminsDialog
+                            open={this.state.isResetDemoAdminDialogOpen}
+                            onClose={() => this.setState({isResetDemoAdminDialogOpen:false})}
                             onSuccess={() => this.adminViewUsersRef.current?.fetchData()}
                             onError={(message) => this.adminViewUsersRef.current?.setErrorMessage(message)}
                         />
@@ -1304,6 +1348,17 @@ class AppState extends Component<AppStateProps, AppStateState> {
                             tabSelected={"User"}
                         />
                         <ViewNotification
+                            navbar={this}
+                        />
+                    </Box>
+                }
+                {this.state.activeTab==="MyNotifications" &&
+                    <Box className="page-spacing">
+                        <BackButtonResource
+                            navbar={this}
+                            tabSelected={"Course"}
+                        />
+                        <MyNotifications
                             navbar={this}
                         />
                     </Box>

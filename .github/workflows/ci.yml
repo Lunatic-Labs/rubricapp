@@ -2,7 +2,7 @@
 # This yaml file is used to configure continuous intergration for
 # RubricApp.
 #
-# Date last modified: Thu May 28 01:32:57 PM CDT 2026
+# Date last modified: Thu Oct 29 2026
 #-----------------------------------------------------------------------
 name: Rubric App Continuous Integration
 
@@ -111,6 +111,10 @@ jobs:
       - name: ESLint FrontEnd
         working-directory: FrontEndReact/
         run: npx eslint --max-warnings=0 .
+
+      - name: Type-check FrontEnd
+        working-directory: FrontEndReact/
+        run: npx tsc --noEmit -p .
 
   tests:
     timeout-minutes: 10

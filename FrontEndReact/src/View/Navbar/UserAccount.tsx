@@ -9,6 +9,7 @@ import Cookies from 'universal-cookie';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { Email, AccountCircle } from '@mui/icons-material';
 import { MAX_PASSWORD_LENGTH } from '../../Constants/password';
+import PushNotificationToggle from '../Components/PushNotificationToggle';
 import {
     validatePasswordField,
     testPasswordStrength,
@@ -274,6 +275,9 @@ class UserAccount extends Component<UserAccountProps, UserAccountState> {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
+                    // No-op outside ngrok's free tier; skips its anti-abuse
+                    // interstitial during real-device testing over a tunnel.
+                    "ngrok-skip-browser-warning": "true",
                 },
                 body: JSON.stringify({
                     email: user.email,
@@ -364,7 +368,7 @@ class UserAccount extends Component<UserAccountProps, UserAccountState> {
                                     Reset Password
                                 </Button>
                             </Box>
-                            
+                            <PushNotificationToggle />
                         </Box>
                     )}
                     <Box>

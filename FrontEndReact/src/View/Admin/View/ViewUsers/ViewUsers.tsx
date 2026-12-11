@@ -38,6 +38,10 @@ interface ViewUsersProps {
     onError: (message: string) => void;
     onSuccess: (message: string) => void;
     refreshData: () => void;
+    // Rendered below the "Local time"/UTC switch and above the table --
+    // lets a parent page (e.g. the SuperAdmin Users page) place its own
+    // action buttons there instead of next to the page title.
+    actionsSlot?: React.ReactNode;
 }
 
 interface ViewUsersState {
@@ -156,7 +160,7 @@ class ViewUsers extends Component<ViewUsersProps, ViewUsersState> {
       columns.push({
         field: "view_action",
         headerName: "View",
-        minWidth: 90,
+        minWidth: 64,
         flex: 1,
         filterable: false,
         align: "center",
@@ -195,7 +199,7 @@ class ViewUsers extends Component<ViewUsersProps, ViewUsersState> {
     columns.push({
       field: "edit_action",
       headerName: "Edit",
-      minWidth: 90,
+      minWidth: 64,
       flex: 1,
       filterable: false,
       align: "center",
@@ -220,7 +224,7 @@ class ViewUsers extends Component<ViewUsersProps, ViewUsersState> {
     columns.push({
       field: "delete_action",
       headerName: "Delete",
-      minWidth: 90,
+      minWidth: 64,
       flex: 1,
       filterable: false,
       align: "center",
@@ -242,7 +246,7 @@ class ViewUsers extends Component<ViewUsersProps, ViewUsersState> {
             aria-label="Delete user"
             data-testid="delete-user-button"
           >
-            <DeleteIcon sx={{ color: "black" }} />
+            <DeleteIcon sx={{ color: "var(--error-color)" }} />
           </IconButton>
         )
       },
@@ -264,6 +268,11 @@ class ViewUsers extends Component<ViewUsersProps, ViewUsersState> {
               }
               label={this.state.showUtc ? "UTC" : "Local time"}
             />
+          </Box>
+        }
+        {this.props.actionsSlot &&
+          <Box sx={{ display: "flex", justifyContent: "flex-end", marginBottom: "10px" }}>
+            {this.props.actionsSlot}
           </Box>
         }
         <CustomDataTable

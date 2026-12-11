@@ -587,14 +587,24 @@ class ViewAssessmentTasks extends Component<ViewAssessmentTasksProps, ViewAssess
                 renderCell: (params) => {
                     const assessmentTaskId = params.row.assessment_task_id;
                     const cellConfig: ViewCompletedAssessmentsCellConfig = {
-                        assessmentTaskId: assessmentTaskId,
-                        sortedAssessmentTasks: sortedAssessmentTasks,
-                        setCompleteAssessmentTaskTabWithID: setCompleteAssessmentTaskTabWithID,
-                        setStudentAssessmentView: navbar.setStudentAssessmentView,
-                        component: IconButton,
-                        content: <VisibilityIcon sx={{ color: "rgba(0, 0, 0, 0.26)" }} />,
-                        testId: "view-completed-assessment-icon-button",
-                    };
+						assessmentTaskId: assessmentTaskId,
+						sortedAssessmentTasks: sortedAssessmentTasks,
+						setCompleteAssessmentTaskTabWithID:
+							setCompleteAssessmentTaskTabWithID,
+						setStudentAssessmentView:
+							navbar.setStudentAssessmentView,
+						component: IconButton,
+						content: (
+							<VisibilityIcon
+								sx={{
+									".Mui-disabled &": {
+										color: "color-mix(in srgb, var(--table-text) 30%, transparent) !important",
+									},
+								}}
+							/>
+						),
+						testId: "view-completed-assessment-icon-button",
+					};
                     return this.renderViewCompletedAssessmentsCell(cellConfig);
                 }
             },
@@ -623,6 +633,7 @@ class ViewAssessmentTasks extends Component<ViewAssessmentTasksProps, ViewAssess
                                         disabled
                                         aria-label="Start assessment task"
                                         data-testid="start-assessment-tasks-button"
+                                        sx={{ fontSize: '0.875rem', padding: '6px 16px', margin: 0 }}
                                     >
                                         START
                                     </Button>
@@ -648,6 +659,7 @@ class ViewAssessmentTasks extends Component<ViewAssessmentTasksProps, ViewAssess
                                 }}
                                 aria-label="Start assessment task"
                                 data-testid="start-assessment-tasks-button"
+                                sx={{ fontSize: '0.875rem', padding: '6px 16px', margin: 0 }}
                             >
                                 START
                             </Button>
@@ -677,6 +689,9 @@ class ViewAssessmentTasks extends Component<ViewAssessmentTasksProps, ViewAssess
                         content: "Notify",
                         testId: "notify-completed-assessment-button",
                         sx: {
+                            fontSize: '0.875rem',
+                            padding: '6px 16px',
+                            margin: 0,
                             "&.Mui-disabled": {
                             color: "var(--export_disabled_text) !important",
                             backgroundColor: "var(--primary-disabled-bg)",
