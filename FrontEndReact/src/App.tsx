@@ -7,10 +7,7 @@ function App() {
   return (
     <div className='app-body'>
       <ErrorBoundary>
-        <BrowserRouter future={{
-          v7_startTransition: true,   // enables React 18 startTransition
-          v7_relativeSplatPath: true, // enables relative routing with splats
-        }}>
+        <BrowserRouter>
           <Routes>
             <Route path='*' element={<Navigate to='/'/>} />
             <Route path='/' element={<Login/>} />
